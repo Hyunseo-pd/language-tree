@@ -6,7 +6,7 @@ import { WordnoteIcons } from "@/constants/wordnote";
 import { Image } from "expo-image";
 import { Link, router, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
-import { ActivityIndicator, Animated, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, useAnimatedValue, View } from "react-native";
+import { ActivityIndicator, Animated, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { ScreenShell } from "@/components/ScreenShell";
 import { WordListItem } from "@/components/WordListItem";
@@ -199,7 +199,7 @@ function SearchHeader({ value, onChange, onCancel }: {
   onChange: (value: string) => void;
   onCancel: () => void;
 }) {
-  const progress = useAnimatedValue(0);
+  const [progress] = useState(() => new Animated.Value(0));
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [width, setWidth] = useState(0);
 

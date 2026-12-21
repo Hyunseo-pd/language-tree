@@ -1,6 +1,6 @@
 import { Fonts, FontSizes, Palette, Spacing } from "@/constants/theme";
-import { useEffect } from "react";
-import { Animated, Pressable, StyleSheet, Text, useAnimatedValue } from "react-native";
+import { useEffect, useState } from "react";
+import { Animated, Pressable, StyleSheet, Text } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
 };
 
 export function WordListItem({ label, meaning, showMeaning = true, highlightSequence = 0, onHighlightComplete, onPress, onEdit }: Props) {
-  const highlight = useAnimatedValue(0);
+  const [highlight] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (!highlightSequence) return;
     const animation = Animated.sequence([
