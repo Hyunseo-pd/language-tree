@@ -1,11 +1,13 @@
+import TreeCanvas from "@/components/TreeCanvas";
 import { ScreenShell } from "@/components/ScreenShell";
 import { IconButton } from "@/components/ui/IconButton";
 import { router } from "expo-router";
+import { StyleSheet } from "react-native";
 
 export default function LanguageTreeScreen() {
   return (
     <ScreenShell
-      title=""
+      title="언어의 나무"
       scrollable={false}
       headerLeft={
         <IconButton
@@ -17,6 +19,12 @@ export default function LanguageTreeScreen() {
           }}
         />
       }
-    />
+    >
+      <TreeCanvas dom={{ useExpoDOMWebView: false, style: styles.viewport }} />
+    </ScreenShell>
   );
 }
+
+const styles = StyleSheet.create({
+  viewport: { flex: 1 },
+});

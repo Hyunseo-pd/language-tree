@@ -37,7 +37,7 @@ export default function LanguageWordsScreen() {
     const unsubscribe = subscribeToWords(
       languageId,
       (nextWords) => {
-        setWords(nextWords);
+        setWords(nextWords)
         setIsLoading(false);
         setErrorMessage(null);
       },
