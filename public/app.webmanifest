@@ -1,0 +1,6 @@
+﻿{
+  "name": "언어의 나무",
+  "short_name": "언어의 나무",
+  "start_url": "/",
+  "icons": [{ "src": "/tree.png", "sizes": "72x72", "type": "image/png" }]
+}
