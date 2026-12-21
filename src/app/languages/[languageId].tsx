@@ -149,6 +149,7 @@ export default function LanguageWordsScreen() {
       ) : null}
 
       <FlatList
+        nativeID="word-list"
         ref={list}
         onLayout={(event) => setListHeight(event.nativeEvent.layout.height)}
         ListFooterComponent={<View style={{ height: listHeight }} />}
