@@ -16,6 +16,7 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 
 import { CardScreenLayout } from "@/components/CardScreenLayout";
 
 import { deleteWord, getCachedWords, subscribeToWords, type WordItem } from "@/lib/languageStore";
+import { CardExample } from "@/components/CardExample";
 import { FlipCard, CardPreview } from "@/components/FlipCard";
 import { getWordDetails } from "@/lib/wordFields";
 import { rememberCardWord } from "@/lib/wordListReturn";
@@ -169,14 +170,6 @@ export default function WordCardScreen() {
     .onFinalize((_event, success) => {
       if (!success && !transitioning.value) slideX.set(withTiming(0, { duration: 180 }));
     });
-  const tapGesture = Gesture.Tap()
-    .enabled(canInteract)
-    .maxDistance(12)
-    .runOnJS(true)
-    .onEnd((_event, success) => {
-      if (success && !transitioning.value) setShowMeaning((previous) => !previous);
-    });
-
   return (
     <CardScreenLayout index={index} total={words.length}
       onExit={() => fromTree ? router.dismissTo("/language-tree") : router.dismissTo(languageId ? `/languages/${encodeURIComponent(languageId)}` as Href : "/")}
@@ -192,7 +185,7 @@ export default function WordCardScreen() {
               </Pressable>
             </Link>
       </>}>
-        <GestureDetector gesture={Gesture.Exclusive(swipeGesture, tapGesture)}>
+        <GestureDetector gesture={swipeGesture}>
         <View style={styles.cardViewport} onLayout={(event) => { cardWidth.set(event.nativeEvent.layout.width - 24); }}>
         {canInteract && previousWord && nextWord ? (
           <>
@@ -208,20 +201,6 @@ export default function WordCardScreen() {
         ) : null}
         <Animated.View
           style={[styles.card, slideStyle]}
-          accessible
-          accessibilityLabel={currentWord ? (showMeaning ? [currentWord.word, currentWord.meaning, ...getWordDetails(currentWord).map(({ label, value }) => `${label}: ${value}`)].join(". ") : currentWord.word) : "No word"}
-          accessibilityHint="Tap anywhere to flip the word. Swipe left or right to change words."
-          accessibilityActions={canInteract ? [
-            { name: "activate", label: "Flip word" },
-            { name: "increment", label: "Next word" },
-            { name: "decrement", label: "Previous word" },
-          ] : []}
-          onAccessibilityAction={(event) => {
-            if (!canInteract) return;
-            if (event.nativeEvent.actionName === "activate") setShowMeaning((previous) => !previous);
-            if (event.nativeEvent.actionName === "increment") showNext();
-            if (event.nativeEvent.actionName === "decrement") showPrevious();
-          }}
         >
           {isLoading ? (
             <View style={styles.centerState}>
@@ -237,7 +216,28 @@ export default function WordCardScreen() {
           ) : null}
 
           {currentWord && !isLoading && !errorMessage ? (
-            <FlipCard key={currentWord.id} word={currentWord} showMeaning={showMeaning} />
+            <>
+              <Pressable style={StyleSheet.absoluteFill} disabled={!canInteract}
+                onPress={() => { if (!transitioning.value) setShowMeaning(value => !value); }}
+                accessibilityLabel={currentWord ? (showMeaning ? [currentWord.word, currentWord.meaning, ...getWordDetails(currentWord).map(({ label, value }) => `${label}: ${value}`)].join(". ") : currentWord.word) : "No word"}
+                accessibilityHint="Tap anywhere to flip the word. Swipe left or right to change words."
+                accessibilityActions={canInteract ? [
+                  { name: "activate", label: "Flip word" },
+                  { name: "increment", label: "Next word" },
+                  { name: "decrement", label: "Previous word" },
+                ] : []}
+                onAccessibilityAction={(event) => {
+                  if (!canInteract) return;
+                  if (event.nativeEvent.actionName === "activate") setShowMeaning((previous) => !previous);
+                  if (event.nativeEvent.actionName === "increment") showNext();
+                  if (event.nativeEvent.actionName === "decrement") showPrevious();
+                }}
+              >
+                <FlipCard key={currentWord.id} word={currentWord} showMeaning={showMeaning} />
+              </Pressable>
+              {languageId && <CardExample key={JSON.stringify([languageId, currentWord.id, currentWord.word])}
+                word={currentWord.word} languageId={languageId} hidden={showMeaning} disabled={!canInteract} />}
+            </>
           ) : null}
 
         </Animated.View>

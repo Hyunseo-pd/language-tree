@@ -20,10 +20,10 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "single"
+      "output": "server"
     },
     "plugins": [
-      "expo-router",
+      ["expo-router", { "origin": "https://language-tree-native.expo.app" }],
       [
         "expo-splash-screen",
         {
