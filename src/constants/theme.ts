@@ -2,21 +2,8 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
-// Shared fixed colors. Use Colors[scheme] / useTheme() for adaptive surfaces.
-export const Palette = {
-  white: '#FFFFFF', 
-  background: '#FDFBF3', 
-  main: '#114817',
-  main2: '#4D6F24',
-  text: '#000000', 
-  gray70: '#424242',
-  gray60: '#666666',
-  gray50: '#8A8A8A', 
-  gray20: '#D9D9D9',
-  gray10: '#E5E5E5',
-  error: '#B00020', errorStrong: '#B42318', destructive: '#D64545',
-  success: '#18734B', link: '#3C87F7',
-} as const;
+import { Palette } from './palette';
+export { Palette };
 
 export const FontAssets = {
   Castoro: require('../../assets/fonts/Castoro/Castoro.ttf'),

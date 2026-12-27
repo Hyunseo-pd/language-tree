@@ -1,3 +1,4 @@
+import { Palette } from "@/constants/palette";
 import type { TreeWord } from "@/components/wordTreeModel";
 import TreeCanvas from "@/components/TreeCanvas";
 import { ScreenShell } from "@/components/ScreenShell";
@@ -91,8 +92,8 @@ const styles = StyleSheet.create({
   viewport: { flex: 1 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  title: { flexShrink: 1, fontSize: 16, fontWeight: "600", color: "#175337" },
+  title: { flexShrink: 1, fontSize: 16, fontWeight: "600", color: Palette.main },
   arrow: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
-  symbol: { fontSize: 30, color: "#175337" },
+  symbol: { fontSize: 30, color: Palette.main },
   dim: { opacity: 0.2 },
 });

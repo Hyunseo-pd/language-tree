@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   multiline: { minHeight: 112, textAlignVertical: "top" },
   hint: { fontFamily: Fonts.sans, fontSize: FontSizes.small, lineHeight: 20, color: Palette.gray60 },
   success: { fontFamily: Fonts.sans, fontSize: FontSizes.small, color: Palette.success },
-  error: { color: Palette.errorStrong, fontFamily: Fonts.sans, fontSize: FontSizes.small, lineHeight: 22 },
+  error: { color: Palette.error, fontFamily: Fonts.sans, fontSize: FontSizes.small, lineHeight: 22 },
   save: { minHeight: 54, borderRadius: 6, backgroundColor: Palette.main, alignItems: "center", justifyContent: "center" },
   disabled: { opacity: 0.4 },
   saveLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: "600" },

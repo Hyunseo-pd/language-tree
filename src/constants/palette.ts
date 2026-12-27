@@ -1,0 +1,16 @@
+export const Palette = {
+  white: '#FFFFFF',
+  background: '#FDFBF3',
+  main: '#114817',
+  main2: '#4D6F24',
+  treeWord: '#6D983C',
+  treeBranch: '#A5673F',
+  text: '#000000',
+  gray70: '#424242',
+  gray60: '#666666',
+  gray50: '#8A8A8A',
+  gray20: '#D9D9D9',
+  gray10: '#E5E5E5',
+  error: '#B00020', destructive: '#D64545',
+  success: '#18734B', link: '#3C87F7',
+} as const;

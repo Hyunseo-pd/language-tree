@@ -70,5 +70,5 @@ const styles = StyleSheet.create({
   save: { backgroundColor: Palette.main },
   saveLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: "400" },
   disabled: { opacity: 0.4 },
-  error: { color: Palette.errorStrong, fontFamily: Fonts.sans, fontSize: FontSizes.small },
+  error: { color: Palette.error, fontFamily: Fonts.sans, fontSize: FontSizes.small },
 });

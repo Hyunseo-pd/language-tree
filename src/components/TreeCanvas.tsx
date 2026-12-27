@@ -1,5 +1,6 @@
 "use dom";
 
+import { Palette } from "@/constants/palette";
 import type { DOMProps } from "expo/dom";
 import { useEffect, useRef, useState } from "react";
 import { firstVisible, growTier, planTree, TREE, type TreeWord } from "./wordTreeModel";
@@ -32,7 +33,9 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
     const treeHeight = Math.max(...last.tips.map(tip => tip.point.y));
     function makeLabel() {
       const span = document.createElement("span");
-      span.style.cssText = "position:absolute;top:0;left:0;white-space:nowrap;text-shadow:0 0 4px #ffffef,0 0 3px #ffffef;overflow:hidden;text-overflow:ellipsis;max-width:90%";
+      span.style.cssText = "position:absolute;top:0;left:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90%";
+      span.style.color = Palette.treeWord;
+      span.style.textShadow = "0 0 4px " + Palette.background + ", 0 0 3px " + Palette.background;
       overlay?.appendChild(span);
       return span;
     }
@@ -49,7 +52,7 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
       const limit = base + height * unit + TREE.dayGap;
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = "round";
-      ctx.strokeStyle = "#a5673f";
+      ctx.strokeStyle = Palette.treeBranch;
       let used = 0;
       const placed: { x: number; y: number; w: number }[] = [];
       for (let level = first; level < tiers.length && tiers[level].y <= limit; level++) {
@@ -61,12 +64,11 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
           ctx.lineTo(width / 2 + to.x / unit, height - (to.y - base) / unit);
           ctx.stroke();
         }
-        for (const { point, left, index } of tips) {
+        for (const { point, index } of tips) {
           const y = height - (point.y - base) / unit - line;
           if (y < -line * 3 || y > height + line * 2) continue;
           const word = words[index].text;
-          const weight = left ? 300 : index % 3 === 0 ? 800 : 700;
-          const face = weight + " " + font + "px system-ui";
+          const face = "300 " + font + "px system-ui";
           ctx.font = face;
           const w = Math.min(width * 0.9, Math.ceil(ctx.measureText(word).width));
           const center = width / 2 + point.x / unit;
@@ -88,7 +90,6 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
           if (label.textContent !== word) label.textContent = word;
           label.style.font = face;
           label.style.lineHeight = line + "px";
-          label.style.color = left ? "#75877c" : "#075331";
           label.style.transform = "translate3d(" + x + "px," + top + "px,0)";
           label.hidden = false;
         }
@@ -128,10 +129,10 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
   }, [words]);
 
   return (
-    <div style={{ position: "absolute", inset: 0, background: "#ffffef", fontFamily: "system-ui", color: "#175337" }}>
+    <div style={{ position: "absolute", inset: 0, background: Palette.background, fontFamily: "system-ui", color: Palette.main }}>
       <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       <div ref={labels} style={{ position: "absolute", inset: 0, overflow: "hidden" }} />
-      <div ref={scroller} aria-label="단어 나무" tabIndex={0}
+      <div ref={scroller} aria-label="?? ??" tabIndex={0}
         style={{ position: "absolute", inset: 0, overflowY: "auto", touchAction: "pan-y", overscrollBehavior: "contain" }}
         onPointerDown={e => {
           if (!e.isPrimary) return;
@@ -149,9 +150,9 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
         <div ref={spacer} />
       </div>
       {!words.length || failed ? <div style={{ position: "absolute", top: "48%", width: "100%", textAlign: "center", pointerEvents: "none" }}>
-        {failed ? "나무 화면을 열 수 없습니다." : "단어를 저장하면 나무가 자라요."}
-      </div> : <div style={{ position: "absolute", right: 8, bottom: 8, display: "flex", alignItems: "center", background: "#ffffeff0", borderRadius: 24 }}>
-        <span style={{ fontSize: 13, padding: 10 }}>{words.length}개</span>
+        {failed ? "?? ??? ? ? ????." : "??? ???? ??? ???."}
+      </div> : <div style={{ position: "absolute", right: 8, bottom: 8, display: "flex", alignItems: "center", background: Palette.background + "F0", borderRadius: 24 }}>
+        <span style={{ fontSize: 13, padding: 10 }}>{words.length}?</span>
       </div>}
     </div>
   );

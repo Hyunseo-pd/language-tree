@@ -122,5 +122,5 @@ const styles = StyleSheet.create({
   selectedLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.small },
   customField: { gap: 10, padding: 12, borderRadius: 6, borderWidth: 1, borderColor: Palette.gray20 },
   disabled: { opacity: 0.4 },
-  error: { color: Palette.errorStrong, fontFamily: Fonts.sans, fontSize: FontSizes.small, lineHeight: 20 },
+  error: { color: Palette.error, fontFamily: Fonts.sans, fontSize: FontSizes.small, lineHeight: 20 },
 });
