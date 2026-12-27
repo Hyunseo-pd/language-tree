@@ -3,7 +3,8 @@
 import { Palette } from "@/constants/palette";
 import type { DOMProps } from "expo/dom";
 import { useEffect, useRef, useState } from "react";
-import { firstVisible, growTier, planTree, TREE, type TreeWord } from "./wordTreeModel";
+import { createTreeRenderer } from "./treeRenderer";
+import { firstVisible, growTier, planTree, TREE, type Limb, type TreeWord } from "./wordTreeModel";
 
 type Props = { words: TreeWord[]; onSwipe: (step: number) => Promise<void>; dom?: DOMProps };
 
@@ -22,8 +23,10 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
     const track = spacer.current;
     const overlay = labels.current;
     if (!element || !area || !track || !overlay || !words.length) return;
-    const context = element.getContext("2d");
+    const renderer = createTreeRenderer(element);
+    const context = (renderer ? document.createElement("canvas") : element).getContext("2d");
     if (!context) {
+      renderer?.dispose();
       const frame = requestAnimationFrame(() => setFailed(true));
       return () => cancelAnimationFrame(frame);
     }
@@ -50,20 +53,12 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
       const base = depth * unit + bottom;
       const first = firstVisible(tiers, base - TREE.maxReach - 3 * line * unit);
       const limit = base + height * unit + TREE.dayGap;
-      ctx.clearRect(0, 0, width, height);
-      ctx.lineCap = "round";
-      ctx.strokeStyle = Palette.treeBranch;
+      const visible: Limb[] = [];
       let used = 0;
       const placed: { x: number; y: number; w: number }[] = [];
       for (let level = first; level < tiers.length && tiers[level].y <= limit; level++) {
         const { limbs, tips } = growTier(tiers, level);
-        for (const { from, to, width: thickness } of limbs) {
-          ctx.lineWidth = Math.max(1, thickness / unit);
-          ctx.beginPath();
-          ctx.moveTo(width / 2 + from.x / unit, height - (from.y - base) / unit);
-          ctx.lineTo(width / 2 + to.x / unit, height - (to.y - base) / unit);
-          ctx.stroke();
-        }
+        visible.push(...limbs);
         for (const { point, index } of tips) {
           const y = height - (point.y - base) / unit - line;
           if (y < -line * 3 || y > height + line * 2) continue;
@@ -94,6 +89,21 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
           label.hidden = false;
         }
       }
+      if (renderer) {
+        renderer.draw(visible, base, unit);
+      } else {
+        // Keep the word tree usable on devices without WebGL2.
+        ctx.clearRect(0, 0, width, height);
+        ctx.lineCap = "round";
+        ctx.strokeStyle = Palette.treeBranch;
+        for (const { from, to, width: thickness } of visible) {
+          ctx.lineWidth = Math.max(1, thickness / unit);
+          ctx.beginPath();
+          ctx.moveTo(width / 2 + from.x / unit, height - (from.y - base) / unit);
+          ctx.lineTo(width / 2 + to.x / unit, height - (to.y - base) / unit);
+          ctx.stroke();
+        }
+      }
       for (; used < pool.length; used++) pool[used].hidden = true;
     }
     function schedule() {
@@ -107,9 +117,13 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
       unit = Math.max(TREE.width / width, TREE.viewport / height);
 
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      element.width = Math.round(width * ratio);
-      element.height = Math.round(height * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      if (renderer) {
+        renderer.resize(width, height, unit, ratio);
+      } else {
+        element.width = Math.round(width * ratio);
+        element.height = Math.round(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
       font = Math.max(11, Math.min(24, 22 / unit));
       line = Math.ceil(font * 1.2);
       const extent = treeHeight + 3 * line * unit;
@@ -125,6 +139,7 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
       area.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
       overlay.replaceChildren();
+      renderer?.dispose();
     };
   }, [words]);
 
@@ -132,7 +147,7 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
     <div style={{ position: "absolute", inset: 0, background: Palette.background, fontFamily: "system-ui", color: Palette.main }}>
       <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       <div ref={labels} style={{ position: "absolute", inset: 0, overflow: "hidden" }} />
-      <div ref={scroller} aria-label="?? ??" tabIndex={0}
+      <div ref={scroller} aria-label="단어 나무" tabIndex={0}
         style={{ position: "absolute", inset: 0, overflowY: "auto", touchAction: "pan-y", overscrollBehavior: "contain" }}
         onPointerDown={e => {
           if (!e.isPrimary) return;
@@ -150,9 +165,9 @@ export default function TreeCanvas({ words, onSwipe }: Props) {
         <div ref={spacer} />
       </div>
       {!words.length || failed ? <div style={{ position: "absolute", top: "48%", width: "100%", textAlign: "center", pointerEvents: "none" }}>
-        {failed ? "?? ??? ? ? ????." : "??? ???? ??? ???."}
+        {failed ? "나무 화면을 열 수 없습니다." : "단어를 저장하면 나무가 자라요."}
       </div> : <div style={{ position: "absolute", right: 8, bottom: 8, display: "flex", alignItems: "center", background: Palette.background + "F0", borderRadius: 24 }}>
-        <span style={{ fontSize: 13, padding: 10 }}>{words.length}?</span>
+        <span style={{ fontSize: 13, padding: 10 }}>{words.length}개</span>
       </div>}
     </div>
   );

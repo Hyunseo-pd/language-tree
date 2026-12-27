@@ -4,8 +4,8 @@ export const TREE = {
 };
 export type TreeWord = { text: string; time: number | null };
 type Tier = { start: number; count: number; y: number; seed: number };
-type Point = { x: number; y: number };
-type Limb = { from: Point; to: Point; width: number };
+type Point = { x: number; y: number; z: number };
+export type Limb = { from: Point; to: Point; width: number };
 type Tip = { point: Point; index: number; left: boolean };
 
 // Words arrive in chronological order. Days without words don't consume a tier.
@@ -44,7 +44,7 @@ function jitter(seed: number, key: number) {
 }
 
 function spine(tier: Tier) {
-  return { x: 10 * jitter(tier.seed, 0), y: tier.y };
+  return { x: 10 * jitter(tier.seed, 0), y: tier.y, z: 3 * jitter(tier.seed, 90) };
 }
 
 export function growTier(tiers: Tier[], level: number) {
@@ -57,6 +57,7 @@ export function growTier(tiers: Tier[], level: number) {
   const point = (x: number, rise: number, key: number) => ({
     x: sign * (x + 10 * jitter(seed, key)),
     y: y + rise + 7 * jitter(seed, key + 30),
+    z: 14 * jitter(seed, key + 70),
   });
   const join = (from: Point, to: Point, width: number) => limbs.push({ from, to, width });
   const tip = (from: Point, slot: number, x: number, rise: number) => {
@@ -65,7 +66,7 @@ export function growTier(tiers: Tier[], level: number) {
     tips.push({ point: end, index: start + slot, left });
   };
 
-  join(level ? spine(tiers[level - 1]) : { x: 0, y: 0 }, origin, Math.max(5, 15 - level * 1.1));
+  join(level ? spine(tiers[level - 1]) : { x: 0, y: 0, z: 0 }, origin, Math.max(5, 15 - level * 1.1));
   const main = point(53, 57, 1);
   join(origin, main, 5);
   tip(main, 0, 109, 119);
