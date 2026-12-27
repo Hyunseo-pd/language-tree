@@ -2,113 +2,157 @@
 
 import type { DOMProps } from "expo/dom";
 import { useEffect, useRef, useState } from "react";
-import { DirectionalLight, HemisphereLight, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "three";
-import { createWordTree, previewWords } from "./wordTreeModel";
+import { firstVisible, growTier, planTree, TREE, type TreeWord } from "./wordTreeModel";
 
-export default function TreeCanvas(_props: { dom?: DOMProps }) {
-  const [ready, setReady] = useState<boolean | null>(null);
+type Props = { words: TreeWord[]; onSwipe: (step: number) => Promise<void>; dom?: DOMProps };
+
+export default function TreeCanvas({ words, onSwipe }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const spacer = useRef<HTMLDivElement>(null);
   const labels = useRef<HTMLDivElement>(null);
+  const savedDepth = useRef<number | null>(null);
+  const gesture = useRef<{ x: number; y: number } | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const element = canvas.current;
-    if (!element || !labels.current) return;
-    const words = Array.from(labels.current.querySelectorAll("span"));
-    let renderer: WebGLRenderer;
-    try {
-      renderer = new WebGLRenderer({ canvas: element, alpha: true, antialias: true });
-    } catch {
-      const frame = requestAnimationFrame(() => setReady(false));
+    const area = scroller.current;
+    const track = spacer.current;
+    const overlay = labels.current;
+    if (!element || !area || !track || !overlay || !words.length) return;
+    const context = element.getContext("2d");
+    if (!context) {
+      const frame = requestAnimationFrame(() => setFailed(true));
       return () => cancelAnimationFrame(frame);
     }
-
-    const scene = new Scene();
-    const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 2000);
-    camera.position.set(0, 20, 900);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    const model = createWordTree();
-    const key = new DirectionalLight(0xfff5de, 2.1);
-    key.position.set(-4, 6, 5);
-    scene.add(model.tree, key, new HemisphereLight(0xffffff, 0xffead7, 1.9));
-    model.tree.rotation.y = 0.1;
-    const projected = new Vector3();
-    let width = 0, height = 0, frame = 0;
-    let sizes: number[] = [];
-
+    const ctx = context;
+    const tiers = planTree(words);
+    const last = growTier(tiers, tiers.length - 1);
+    const treeHeight = Math.max(...last.tips.map(tip => tip.point.y));
+    function makeLabel() {
+      const span = document.createElement("span");
+      span.style.cssText = "position:absolute;top:0;left:0;white-space:nowrap;text-shadow:0 0 4px #ffffef,0 0 3px #ffffef;overflow:hidden;text-overflow:ellipsis;max-width:90%";
+      overlay?.appendChild(span);
+      return span;
+    }
+    const pool: HTMLSpanElement[] = [];
+    let width = 0, height = 0, unit = 1, line = 18, frame = 0, bottom = 0;
+    let font = 13;
     function draw() {
       frame = 0;
-      if (!width || !height) return;
-      renderer.render(scene, camera);
-      // Project the tips into screen space so text stays upright during rotation.
+      if (!width || !height || !area) return;
+      const depth = area.scrollHeight - height - area.scrollTop;
+      savedDepth.current = depth;
+      const base = depth * unit + bottom;
+      const first = firstVisible(tiers, base - TREE.maxReach - 3 * line * unit);
+      const limit = base + height * unit + TREE.dayGap;
+      ctx.clearRect(0, 0, width, height);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#a5673f";
+      let used = 0;
       const placed: { x: number; y: number; w: number }[] = [];
-      model.tips.forEach((tip, i) => {
-        projected.copy(tip).applyMatrix4(model.tree.matrixWorld).project(camera);
-        const w = sizes[i];
-        const x = Math.max(2, Math.min(width - w - 2, (projected.x + 1) * width / 2 - w / 2));
-        const top = (1 - projected.y) * height / 2 - 21;
-        let y = top;
-        for (const offset of [0, -19, 23, -38, 42, 61]) {
-          const candidate = top + offset;
-          if (candidate < 0 || candidate > height - 18) continue;
-          if (placed.some(p => Math.abs(candidate - p.y) < 18 && x < p.x + p.w + 3 && x + w + 3 > p.x)) continue;
-          y = candidate;
-          break;
+      for (let level = first; level < tiers.length && tiers[level].y <= limit; level++) {
+        const { limbs, tips } = growTier(tiers, level);
+        for (const { from, to, width: thickness } of limbs) {
+          ctx.lineWidth = Math.max(1, thickness / unit);
+          ctx.beginPath();
+          ctx.moveTo(width / 2 + from.x / unit, height - (from.y - base) / unit);
+          ctx.lineTo(width / 2 + to.x / unit, height - (to.y - base) / unit);
+          ctx.stroke();
         }
-        placed.push({ x, y, w });
-        words[i].style.transform = `translate3d(${x}px,${y}px,0)`;
-      });
+        for (const { point, left, index } of tips) {
+          const y = height - (point.y - base) / unit - line;
+          if (y < -line * 3 || y > height + line * 2) continue;
+          const word = words[index].text;
+          const weight = left ? 300 : index % 3 === 0 ? 800 : 700;
+          const face = weight + " " + font + "px system-ui";
+          ctx.font = face;
+          const w = Math.min(width * 0.9, Math.ceil(ctx.measureText(word).width));
+          const center = width / 2 + point.x / unit;
+          let x = Math.max(3, Math.min(width - w - 3, center - w / 2));
+          let top = y;
+          search: for (const offset of [0, -1, 1, -2, 2, -3, 3]) {
+            for (const shift of [0, -w / 2, w / 2, -w, w]) {
+              const candidate = Math.max(3, Math.min(width - w - 3, x + shift));
+              if (placed.some(p => Math.abs(y + line * offset - p.y) < line - 0.1 &&
+                candidate < p.x + p.w + 3 && candidate + w + 3 > p.x)) continue;
+              x = candidate;
+              top = y + line * offset;
+              break search;
+            }
+          }
+          placed.push({ x, y: top, w });
+          if (used === pool.length) pool.push(makeLabel());
+          const label = pool[used++];
+          if (label.textContent !== word) label.textContent = word;
+          label.style.font = face;
+          label.style.lineHeight = line + "px";
+          label.style.color = left ? "#75877c" : "#075331";
+          label.style.transform = "translate3d(" + x + "px," + top + "px,0)";
+          label.hidden = false;
+        }
+      }
+      for (; used < pool.length; used++) pool[used].hidden = true;
     }
-
-    const observer = new ResizeObserver(([entry]) => {
-      ({ width, height } = entry.contentRect);
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+    const observer = new ResizeObserver(() => {
+      const distance = savedDepth.current ?? 0;
+      width = area.clientWidth;
+      height = area.clientHeight;
       if (!width || !height) return;
-      const unit = Math.max(465 / width, 735 / height);
-      camera.right = width * unit / 2;
-      camera.left = -camera.right;
-      camera.top = height * unit / 2;
-      camera.bottom = -camera.top;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height, false);
-      sizes = words.map(word => word.offsetWidth);
-      if (!frame) frame = requestAnimationFrame(draw);
-      setReady(true);
+      unit = Math.max(TREE.width / width, TREE.viewport / height);
+
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      element.width = Math.round(width * ratio);
+      element.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      font = Math.max(11, Math.min(24, 22 / unit));
+      line = Math.ceil(font * 1.2);
+      const extent = treeHeight + 3 * line * unit;
+      bottom = -Math.max(24, (height * unit - extent) / 2);
+      track.style.height = Math.ceil((extent - bottom) / unit) + "px";
+      area.scrollTop = area.scrollHeight - height - distance;
+      schedule();
     });
-    observer.observe(element);
-    let lastX = 0;
-    function start(event: PointerEvent) {
-      if (!event.isPrimary) return;
-      element?.setPointerCapture(event.pointerId);
-      lastX = event.clientX;
-    }
-    function rotate(event: PointerEvent) {
-      if (!event.isPrimary || !element?.hasPointerCapture(event.pointerId) || !width) return;
-      model.tree.rotation.y += (event.clientX - lastX) * Math.PI / width;
-      lastX = event.clientX;
-      if (!frame) frame = requestAnimationFrame(draw);
-    }
-    element.addEventListener("pointerdown", start);
-    element.addEventListener("pointermove", rotate);
+    observer.observe(area);
+    area.addEventListener("scroll", schedule);
     return () => {
       observer.disconnect();
+      area.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
-      element.removeEventListener("pointerdown", start);
-      element.removeEventListener("pointermove", rotate);
-      model.dispose();
-      renderer.dispose();
+      overlay.replaceChildren();
     };
-  }, []);
+  }, [words]);
 
   return (
-    <div style={{ position: "absolute", inset: 0, overflow: "hidden", display: "grid", placeItems: "center", background: "#ffffef" }}>
-      <canvas ref={canvas} aria-label="좌우로 드래그해 회전하는 단어 나무"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", touchAction: "none", cursor: "grab" }} />
-      <div ref={labels} style={{ position: "absolute", inset: 0, pointerEvents: "none", visibility: ready ? "visible" : "hidden" }}>
-        {previewWords.map(word => (
-          <span key={word} style={{ position: "absolute", left: 0, top: 0, color: "#276449", font: "600 13px/18px system-ui", textShadow: "0 0 3px #ffffef, 0 0 5px #ffffef" }}>{word}</span>
-        ))}
+    <div style={{ position: "absolute", inset: 0, background: "#ffffef", fontFamily: "system-ui", color: "#175337" }}>
+      <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+      <div ref={labels} style={{ position: "absolute", inset: 0, overflow: "hidden" }} />
+      <div ref={scroller} aria-label="단어 나무" tabIndex={0}
+        style={{ position: "absolute", inset: 0, overflowY: "auto", touchAction: "pan-y", overscrollBehavior: "contain" }}
+        onPointerDown={e => {
+          if (!e.isPrimary) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          gesture.current = { x: e.clientX, y: e.clientY };
+        }}
+        onPointerCancel={() => { gesture.current = null; }}
+        onPointerUp={e => {
+          const start = gesture.current;
+          gesture.current = null;
+          if (!start) return;
+          const dx = e.clientX - start.x;
+          if (Math.abs(dx) > Math.max(45, Math.abs(e.clientY - start.y) * 1.5)) void onSwipe(dx < 0 ? 1 : -1);
+        }}>
+        <div ref={spacer} />
       </div>
-      {ready === null && <progress aria-label="나무 불러오는 중" />}
-      {ready === false && <span role="alert">3D 화면을 열 수 없습니다.</span>}
+      {!words.length || failed ? <div style={{ position: "absolute", top: "48%", width: "100%", textAlign: "center", pointerEvents: "none" }}>
+        {failed ? "나무 화면을 열 수 없습니다." : "단어를 저장하면 나무가 자라요."}
+      </div> : <div style={{ position: "absolute", right: 8, bottom: 8, display: "flex", alignItems: "center", background: "#ffffeff0", borderRadius: 24 }}>
+        <span style={{ fontSize: 13, padding: 10 }}>{words.length}개</span>
+      </div>}
     </div>
   );
 }

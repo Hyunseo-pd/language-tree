@@ -1,81 +1,89 @@
-import { CylinderGeometry, Group, Mesh, MeshLambertMaterial, SphereGeometry, Vector3 } from "three";
+export const TREE = {
+  width: 492, viewport: 962, trunk: 106,
+  perTier: 7, tierGap: 84, dayGap: 108, maxReach: 218,
+};
+export type TreeWord = { text: string; time: number | null };
+type Tier = { start: number; count: number; y: number; seed: number };
+type Point = { x: number; y: number };
+type Limb = { from: Point; to: Point; width: number };
+type Tip = { point: Point; index: number; left: boolean };
 
-// Spline Word Tree snapshot. Parent index (0 = trunk base), x, y, z, tip radius, word.
-const branches: [number, number, number, number, number, string?][] = [
-  [0, -4, -169, 3, 9],
-  [1, 5, -83, -9, 7],
-  [2, -8, 8, 6, 5],
-  [3, 6, 97, -6, 3.6],
-  [4, -7, 182, 8, 2.4],
-  [5, 6, 260, 4, 1.5],
-  [6, -7, 322, -4, 0.7, "sun"],
-  [1, -66, -74, 53, 5],
-  [8, -72, 8, 126, 0.85, "bud"],
-  [8, -123, -43, 5, 2.8],
-  [10, -177, 8, -37, 0.85, "earth"],
-  [10, -151, 29, 46, 0.85, "seed"],
-  [8, -105, 28, 89, 3],
-  [13, -147, 88, 106, 0.85, "rain"],
-  [13, -120, 103, 148, 0.85, "dew"],
-  [2, 71, -18, -55, 4.6],
-  [16, 91, 43, -148, 0.85, "bee"],
-  [16, 133, 12, -43, 2.5],
-  [18, 185, 65, -28, 0.85, "spring"],
-  [18, 133, 92, -103, 0.85, "leaf"],
-  [16, 112, 85, 21, 2.6],
-  [21, 166, 142, 42, 0.85, "bloom"],
-  [21, 72, 167, 94, 0.85, "nest"],
-  [3, -55, 88, -67, 3.6],
-  [24, -120, 146, -135, 0.85, "wind"],
-  [24, -57, 172, -76, 2.2],
-  [26, -98, 229, -54, 0.85, "cloud"],
-  [26, -33, 246, -117, 0.85, "mist"],
-  [4, 56, 157, 54, 2.8],
-  [29, 94, 202, 115, 0.85, "bird"],
-  [29, 58, 226, 49, 1.8],
-  [31, 83, 265, 81, 0.85, "dawn"],
-  [31, 53, 287, 14, 0.85, "light"],
-  [5, -27, 237, 56, 1.5],
-  [34, -58, 283, 85, 0.8, "sky"],
-  [6, 31, 299, -39, 0.7, "air"],
-];
+// Words arrive in chronological order. Days without words don't consume a tier.
+export function planTree(words: TreeWord[]) {
+  const tiers: Tier[] = [];
+  let previous = -1;
+  words.forEach(({ time }, index) => {
+    const date = time === null ? null : new Date(time);
+    const day = date ? date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate() : 0;
+    const last = tiers[tiers.length - 1];
+    if (!last || previous !== day || last.count === TREE.perTier) {
+      const gap = previous === day ? TREE.tierGap : TREE.dayGap;
+      tiers.push({ start: index, count: 1, y: last ? last.y + gap : TREE.trunk, seed: day + index * 317 });
+    } else {
+      last.count++;
+    }
+    previous = day;
+  });
+  return tiers;
+}
 
-export const previewWords = branches.flatMap(([, , , , , word]) => word ? [word] : []);
-
-export function createWordTree() {
-  const tree = new Group();
-  const wood = new MeshLambertMaterial({ color: 0xa5673f });
-  const amber = new MeshLambertMaterial({ color: 0xd4904c });
-  const joint = new SphereGeometry(1, 12, 8);
-  const up = new Vector3(0, 1, 0);
-  const points = [new Vector3(0, -300, 0)];
-  const tips: Vector3[] = [];
-  const cylinders: CylinderGeometry[] = [];
-
-  for (const [parent, x, y, z, radius, word] of branches) {
-    const start = points[parent];
-    const end = new Vector3(x, y, z);
-    points.push(end);
-    const direction = end.clone().sub(start);
-    const base = Math.min(parent ? branches[parent - 1][4] : 12, radius * 1.55);
-    const geometry = new CylinderGeometry(radius, base, direction.length() + 0.6, 12);
-    cylinders.push(geometry);
-    const branch = new Mesh(geometry, wood);
-    branch.position.lerpVectors(start, end, 0.5);
-    branch.quaternion.setFromUnitVectors(up, direction.normalize());
-    tree.add(branch);
-    const fork = !word && branches.filter(([p]) => p === points.length - 1).length > 1;
-    const node = new Mesh(joint, fork ? amber : wood);
-    node.position.copy(end);
-    node.scale.setScalar(radius + (fork ? 1.6 : 0));
-    tree.add(node);
-    if (word) tips.push(end);
+export function firstVisible(tiers: Tier[], y: number) {
+  let low = 0, high = tiers.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (tiers[mid].y < y) low = mid + 1;
+    else high = mid;
   }
+  return low;
+}
 
-  return { tree, tips, dispose() {
-    cylinders.forEach(g => g.dispose());
-    joint.dispose();
-    wood.dispose();
-    amber.dispose();
-  }};
+// Stable jitter keeps a twig in the same place when the next word arrives.
+function jitter(seed: number, key: number) {
+  const value = Math.sin(seed * 0.731 + key * 78.233) * 43758.5453;
+  return 2 * (value - Math.floor(value)) - 1;
+}
+
+function spine(tier: Tier) {
+  return { x: 10 * jitter(tier.seed, 0), y: tier.y };
+}
+
+export function growTier(tiers: Tier[], level: number) {
+  const { seed, y, count, start } = tiers[level];
+  const left = level % 2 === 0;
+  const sign = left ? -1 : 1;
+  const origin = spine(tiers[level]);
+  const limbs: Limb[] = [];
+  const tips: Tip[] = [];
+  const point = (x: number, rise: number, key: number) => ({
+    x: sign * (x + 10 * jitter(seed, key)),
+    y: y + rise + 7 * jitter(seed, key + 30),
+  });
+  const join = (from: Point, to: Point, width: number) => limbs.push({ from, to, width });
+  const tip = (from: Point, slot: number, x: number, rise: number) => {
+    const end = point(x, rise, slot + 10);
+    join(from, end, 1.9 + 0.4 * jitter(seed, slot + 50));
+    tips.push({ point: end, index: start + slot, left });
+  };
+
+  join(level ? spine(tiers[level - 1]) : { x: 0, y: 0 }, origin, Math.max(5, 15 - level * 1.1));
+  const main = point(53, 57, 1);
+  join(origin, main, 5);
+  tip(main, 0, 109, 119);
+
+  // Two smaller forks fan out from the main shoot. Add each only when needed.
+  const outer = point(120, 85, 2);
+  const inner = point(49, 112, 3);
+  if (count >= 2) {
+    join(main, outer, 3.1);
+    tip(outer, 1, 187, 116);
+  }
+  if (count >= 3) {
+    join(main, inner, 2.9);
+    tip(inner, 2, 48, 162);
+  }
+  if (count >= 4) tip(outer, 3, 157, 155);
+  if (count >= 5) tip(inner, 4, 102, 182);
+  if (count >= 6) tip(main, 5, 101, 85);
+  if (count >= 7) tip(outer, 6, 196, 206);
+  return { limbs, tips };
 }
