@@ -47,15 +47,15 @@ export function CardExample({ languageId, word, hidden, disabled, exampleOnly }:
   return <View style={styles.area} pointerEvents="box-none">
     {example ? (
       <>
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.center} nestedScrollEnabled>
-          <Text accessibilityLiveRegion="polite" style={styles.example}>{example}</Text>
-          {!!translation && <Text accessibilityLiveRegion="polite" style={styles.translation}>{translation}</Text>}
-        </ScrollView>
         {!exampleOnly && !translation && (
           <Pressable accessibilityRole="button" disabled={loading || disabled} onPress={generate} style={styles.button}>
             <Text style={styles.reveal}>{loading ? "번역 중…" : failed ? "번역 실패 · 다시 시도" : "뜻 보기"}</Text>
           </Pressable>
         )}
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.center} nestedScrollEnabled>
+          <Text accessibilityLiveRegion="polite" style={styles.example}>{example}</Text>
+          {!!translation && <Text accessibilityLiveRegion="polite" style={styles.translation}>{translation}</Text>}
+        </ScrollView>
       </>
     ) : (
       <Pressable accessibilityRole="button" disabled={loading || disabled} onPress={generate} style={styles.button}>
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   button: { flexShrink: 0, paddingHorizontal: 12, minHeight: 44, justifyContent: "center" },
   label: { fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: FontWeights.bold, color: Palette.main,
     paddingHorizontal: 8, paddingBottom: 4, borderBottomColor: Palette.main, borderBottomWidth: 1 },
-  reveal: { fontFamily: Fonts.sans, fontSize: FontSizes.small, color: Palette.gray50, textAlign: "center" },
+  reveal: { fontFamily: Fonts.sans, fontSize: FontSizes.small, color: Palette.gray60, textAlign: "center", textDecorationLine: "underline" },
   translation: { fontFamily: Fonts.sans, fontSize: FontSizes.small, color: Palette.gray60, lineHeight: 21, marginTop: 8, textAlign: "center" },
   scroll: { flexShrink: 1, flexGrow: 0, minHeight: 0, width: "100%" },
   center: { flexGrow: 1, justifyContent: "center" },

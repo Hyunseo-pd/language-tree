@@ -151,7 +151,7 @@ export default function CardTestScreen() {
         }} />
       </View>
     </>}>
-    <FlatList data={resultWords} keyExtractor={word => word.id}
+    <FlatList nativeID="test-results" data={resultWords} keyExtractor={word => word.id}
       renderItem={({ item }) => <WordListItem label={item.word} meaning={item.meaning}
         result={unknown.has(item.id) ? "unknown" : "known"}
         showMeaning={showMeanings !== revealed.has(item.id)}
