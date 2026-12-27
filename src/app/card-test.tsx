@@ -8,9 +8,9 @@ import { getCachedWords, subscribeToWords, type WordItem } from "@/lib/languageS
 import { sortWords, type WordSortOrder } from "@/lib/wordSort";
 import { router, useLocalSearchParams, usePreventRemove, type Href } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSharedValue } from "react-native-reanimated";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { ActivityIndicator, Alert, Animated, FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { useSharedValue } from "react-native-reanimated";
 
 export default function CardTestScreen() {
   const { languageId, count, selection } = useLocalSearchParams<{ languageId?: string; count?: string; selection?: string }>();
@@ -134,8 +134,8 @@ export default function CardTestScreen() {
     headerLeft={<IconButton icon="back" accessibilityLabel="단어 목록으로" onPress={exit} disabled={saving} />}
     toolbar={<>
       <View style={styles.summary}>
-        <Text style={styles.known}>앎 {resultWords.length - unknown.size}</Text>
-        <Text style={styles.unknown}>모름 {unknown.size}</Text>
+        <Text style={styles.known}>아는 단어 {resultWords.length - unknown.size}</Text>
+        <Text style={styles.unknown}>모르는 단어 {unknown.size}</Text>
         {saving && <ActivityIndicator accessibilityLabel="횟수 저장 중" />}
       </View>
       {error && <Pressable onPress={finish} style={styles.toggle}><Text style={styles.error}>{error} 다시 시도</Text></Pressable>}
@@ -179,7 +179,7 @@ export default function CardTestScreen() {
               borderColor: drag.interpolate({ inputRange: [-60, 0, 60], outputRange: [Palette.destructive, Palette.gray50, Palette.main], extrapolate: "clamp" }),
             }]}>
               <Text adjustsFontSizeToFit numberOfLines={4} style={styles.word}>{current.word}</Text>
-              <Text style={styles.hint}>아는 정도에 따라 좌우로 밀어 주세요</Text>
+              <Text style={styles.hint}>좌우로 스와이프</Text>
             </Animated.View>
           </GestureDetector>
         </View>
