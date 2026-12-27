@@ -1,11 +1,12 @@
 "use dom";
 
 import { progressStyle, reviewPercent } from "@/lib/testProgress";
-import { Palette } from "@/constants/palette";
+import { Palette, Fonts, FontAssets } from "@/constants/theme";
+import { useFonts } from "expo-font";
 import type { DOMProps } from "expo/dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createTreeRenderer } from "./treeRenderer";
-import { firstVisible, growTier, planTree, TREE, type Limb, type TreeWord } from "./wordTreeModel";
+import { treeDates, firstVisible, growTier, planTree, TREE, type Limb, type TreeWord } from "./wordTreeModel";
 
 type Props = { counts: [string, number][] | null; onWord: (id: string) => Promise<void>; words: TreeWord[]; onSwipe: (step: number) => Promise<void>; dom?: DOMProps };
 
@@ -14,6 +15,27 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
   const percent = useMemo(() => reviewPercent(words, byId), [words, byId]);
   const progress = useRef(byId);
   const redraw = useRef<(() => void) | null>(null);
+  const [loaded] = useFonts(FontAssets);
+  const tiers = useMemo(() => planTree(words), [words]);
+  const dates = useMemo(() => treeDates(tiers), [tiers]);
+  const [index, setIndex] = useState(0);
+  const selected = Math.min(index, dates.length - 1);
+  const seek = useRef<((i: number) => void) | null>(null);
+  const [showDate, setShowDate] = useState(true);
+  const hideTimer = useRef(0);
+  const holding = useRef(false);
+  const highlight = useRef(false);
+  function revealDate() {
+    setShowDate(true);
+    window.clearTimeout(hideTimer.current);
+    if (!holding.current) hideTimer.current = window.setTimeout(() => {
+      highlight.current = false;
+      setShowDate(false);
+      redraw.current?.();
+    }, 1400);
+  }
+  const active = useRef<number | null>(null);
+  useEffect(() => { redraw.current?.(); }, [loaded]);
   const dragged = useRef(false);
   useEffect(() => {
     progress.current = byId;
@@ -41,7 +63,7 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
       return () => cancelAnimationFrame(frame);
     }
     const ctx = context;
-    const tiers = planTree(words);
+    active.current = null;
     const last = growTier(tiers, tiers.length - 1);
     const treeHeight = Math.max(...last.tips.map(tip => tip.point.y));
     function makeLabel() {
@@ -62,6 +84,12 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
       const depth = area.scrollHeight - height - area.scrollTop;
       savedDepth.current = depth;
       const base = depth * unit + bottom;
+      if (active.current === null) {
+        const center = base + height * unit / 2;
+        const pos = firstVisible(dates, center);
+        const nearest = pos && (!dates[pos] || center - dates[pos - 1].y < dates[pos].y - center) ? pos - 1 : pos;
+        setIndex(depth <= 1 ? 0 : area.scrollTop <= 1 ? dates.length - 1 : nearest);
+      }
       const first = firstVisible(tiers, base - TREE.maxReach - 3 * line * unit);
       const limit = base + height * unit + TREE.dayGap;
       const visible: Limb[] = [];
@@ -76,15 +104,16 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
           const word = words[index].text;
           const count = progress.current.get(words[index].id) ?? 0;
           const { weight, color } = progressStyle(count);
-          const face = weight + " " + font + "px system-ui";
+          const face = weight + " " + font + "px " + Fonts.word + ", system-ui";
           ctx.font = face;
-          const w = Math.min(width * 0.9, Math.ceil(ctx.measureText(word).width));
+          const right = width - 48;
+          const w = Math.min(right - 3, width * 0.9, Math.ceil(ctx.measureText(word).width));
           const center = width / 2 + point.x / unit;
-          let x = Math.max(3, Math.min(width - w - 3, center - w / 2));
+          let x = Math.max(3, Math.min(right - w, center - w / 2));
           let top = y;
           search: for (const offset of [0, -1, 1, -2, 2, -3, 3]) {
             for (const shift of [0, -w / 2, w / 2, -w, w]) {
-              const candidate = Math.max(3, Math.min(width - w - 3, x + shift));
+              const candidate = Math.max(3, Math.min(right - w, x + shift));
               if (placed.some(p => Math.abs(y + line * offset - p.y) < line - 0.1 &&
                 candidate < p.x + p.w + 3 && candidate + w + 3 > p.x)) continue;
               x = candidate;
@@ -98,7 +127,9 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
           if (label.textContent !== word) label.textContent = word;
           label.dataset.wordId = words[index].id;
           label.setAttribute("aria-label", word + ", 테스트 " + count + "회");
+          label.style.opacity = highlight.current && active.current !== null && dates[active.current]?.day !== tiers[level].day ? "0.28" : "1";
           label.style.color = color;
+          label.style.maxWidth = right - 3 + "px";
           label.style.font = face;
           label.style.lineHeight = line + "px";
           label.style.transform = "translate3d(" + x + "px," + top + "px,0)";
@@ -149,24 +180,49 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
       area.scrollTop = area.scrollHeight - height - distance;
       schedule();
     });
+    let targetTop = 0;
+    seek.current = i => {
+      highlight.current = true;
+      revealDate();
+      active.current = i;
+      setIndex(i);
+      const distance = (dates[i].y - bottom) / unit - height / 2;
+      area.scrollTop = area.scrollHeight - height - distance;
+      targetTop = area.scrollTop;
+      schedule();
+    };
+    const syncScroll = () => {
+      revealDate();
+      if (Math.abs(area.scrollTop - targetTop) > 1) active.current = null;
+      schedule();
+    };
     redraw.current = schedule;
     observer.observe(area);
-    area.addEventListener("scroll", schedule);
+    revealDate();
+    area.addEventListener("scroll", syncScroll);
     return () => {
+      window.clearTimeout(hideTimer.current);
+      seek.current = null;
       redraw.current = null;
       observer.disconnect();
-      area.removeEventListener("scroll", schedule);
+      area.removeEventListener("scroll", syncScroll);
       cancelAnimationFrame(frame);
       overlay.replaceChildren();
       renderer?.dispose();
     };
-  }, [words]);
+  }, [words, tiers, dates]);
+
+  function pickDate(event: React.PointerEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const fraction = (rect.bottom - event.clientY) / rect.height;
+    seek.current?.(Math.round(Math.max(0, Math.min(1, fraction)) * (dates.length - 1)));
+  }
 
   return (
     <div style={{ position: "absolute", inset: 0, background: Palette.background, fontFamily: "system-ui", color: Palette.main }}>
       <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       <div ref={scroller} aria-label="단어 나무" tabIndex={0}
-        style={{ position: "absolute", inset: 0, overflowY: "auto", touchAction: "pan-y", overscrollBehavior: "contain" }}
+        style={{ position: "absolute", inset: 0, overflowY: "auto", scrollbarWidth: "none", touchAction: "pan-y", overscrollBehavior: "contain" }}
         onPointerDown={e => {
           if (!e.isPrimary) return;
           dragged.current = false;
@@ -195,6 +251,38 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
       {!words.length || failed ? <div style={{ position: "absolute", top: "48%", width: "100%", textAlign: "center", pointerEvents: "none" }}>
         {failed ? "나무 화면을 열 수 없습니다." : "단어를 저장하면 나무가 자라요."}
       </div> : null}
+      {!failed && selected >= 0 && <div
+        role="slider" tabIndex={0} aria-label="단어 저장 날짜" aria-orientation="vertical"
+        aria-valuemin={0} aria-valuemax={dates.length - 1} aria-valuenow={selected}
+        aria-valuetext={dates[selected].label}
+        style={{ position: "absolute", zIndex: 2, top: "6%", bottom: 76, right: 4, width: 44,
+          touchAction: "none", userSelect: "none", cursor: "grab" }}
+        onPointerDown={event => {
+          if (!event.isPrimary || event.button !== 0) return;
+          holding.current = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          pickDate(event);
+        }}
+        onLostPointerCapture={() => { holding.current = false; revealDate(); }}
+        onPointerMove={event => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) pickDate(event);
+        }}
+        onKeyDown={event => {
+          const next = { ArrowUp: selected + 1, ArrowDown: selected - 1, Home: 0, End: dates.length - 1 }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          seek.current?.(Math.max(0, Math.min(dates.length - 1, next)));
+        }}>
+        <div style={{ position: "absolute", inset: "0 21px", background: Palette.main }} />
+        <div style={{ position: "absolute", left: "50%", top: (dates.length === 1 ? 50 : 100 * (1 - selected / (dates.length - 1))) + "%",
+          transform: "translate(-50%, -50%)", width: 22, height: 22, boxSizing: "border-box",
+          borderRadius: "50%", border: "3px solid " + Palette.main, background: "white" }}>
+          <span style={{ position: "absolute", right: 24, top: "50%", transform: "translateY(-50%)",
+            opacity: showDate ? 1 : 0, transition: "opacity 150ms", whiteSpace: "nowrap", padding: "8px 14px", borderRadius: 24, fontSize: 15,
+            fontVariantNumeric: "tabular-nums", background: "white", color: Palette.text,
+            pointerEvents: "none", boxShadow: "0 3px 5px #0003" }}>{dates[selected].label}</span>
+        </div>
+      </div>}
       {!failed && <div style={{
         position: "absolute", right: 10, bottom: 10, zIndex: 2, pointerEvents: "none",
         display: "flex", alignItems: "center", gap: 10, padding: "9px 14px",

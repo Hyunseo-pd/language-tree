@@ -3,7 +3,7 @@ export const TREE = {
   perTier: 7, tierGap: 84, dayGap: 108, maxReach: 218,
 };
 export type TreeWord = { id: string; text: string; time: number | null };
-type Tier = { start: number; count: number; y: number; seed: number };
+type Tier = { day: number; start: number; count: number; y: number; seed: number };
 type Point = { x: number; y: number; z: number };
 export type Limb = { from: Point; to: Point; width: number };
 type Tip = { point: Point; index: number; left: boolean };
@@ -18,7 +18,7 @@ export function planTree(words: TreeWord[]) {
     const last = tiers[tiers.length - 1];
     if (!last || previous !== day || last.count === TREE.perTier) {
       const gap = previous === day ? TREE.tierGap : TREE.dayGap;
-      tiers.push({ start: index, count: 1, y: last ? last.y + gap : TREE.trunk, seed: day + index * 317 });
+      tiers.push({ day, start: index, count: 1, y: last ? last.y + gap : TREE.trunk, seed: day + index * 317 });
     } else {
       last.count++;
     }
@@ -27,7 +27,7 @@ export function planTree(words: TreeWord[]) {
   return tiers;
 }
 
-export function firstVisible(tiers: Tier[], y: number) {
+export function firstVisible(tiers: { y: number }[], y: number) {
   let low = 0, high = tiers.length;
   while (low < high) {
     const mid = Math.floor((low + high) / 2);
@@ -87,4 +87,11 @@ export function growTier(tiers: Tier[], level: number) {
   if (count >= 6) tip(main, 5, 101, 85);
   if (count >= 7) tip(outer, 6, 196, 206);
   return { limbs, tips };
+}
+
+export function treeDates(tiers: Tier[]) {
+  return tiers.filter((tier, i) => tier.day !== tiers[i - 1]?.day).map(({ day, y }) => ({
+    day, y: y + 135,
+    label: day ? String(day).replace(/(....)(..)(..)/, "$1.$2.$3") : "날짜 없음",
+  }));
 }
