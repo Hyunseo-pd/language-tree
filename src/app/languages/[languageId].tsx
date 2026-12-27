@@ -5,13 +5,13 @@ import { Fonts, FontSizes, Palette } from "@/constants/theme";
 import { WordnoteIcons } from "@/constants/wordnote";
 import { Image } from "expo-image";
 import { Link, router, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { ActivityIndicator, Animated, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { ScreenShell } from "@/components/ScreenShell";
 import { WordListItem } from "@/components/WordListItem";
 import { getCachedWords, getLanguageName, subscribeToWords, type WordItem } from "@/lib/languageStore";
-import { selectWordSort, sortWords, useWordSort, type WordSortOrder } from "@/lib/wordSort";
+import { selectWordSort, useVisibleWords, useWordSort, type WordSortOrder } from "@/lib/wordSort";
 import { useWordListReturn } from "@/hooks/useWordListReturn";
 import { getCardReturn } from "@/lib/wordListReturn";
 
@@ -54,11 +54,8 @@ export default function LanguageWordsScreen() {
     selectWordSort(languageId, order, words);
   }
 
-  const sortedWords = useMemo(() => sortWords(words, sort), [words, sort]);
   const query = search.normalize("NFC").trim().toLocaleLowerCase();
-  const visibleWords = useMemo(() => sortedWords.filter((word) =>
-    [word.word, word.meaning].some((value) => value.normalize("NFC").toLocaleLowerCase().includes(query)),
-  ), [sortedWords, query]);
+  const visibleWords = useVisibleWords(words, sort, query);
   useFocusEffect(useCallback(() => {
     if (getCardReturn(languageId)) {
       setSearch("");
@@ -73,7 +70,7 @@ export default function LanguageWordsScreen() {
     getLanguageName(languageId)
       .then((name) => {
         if (isActive) {
-          setLanguage({ id: languageId, name: name ?? "단어 목록" });
+          setLanguage({ id: languageId, name: name ?? "?? ??" });
         }
       })
       .catch((error: unknown) => {
@@ -88,7 +85,7 @@ export default function LanguageWordsScreen() {
   }, [languageId]));
 
   const title = (language?.id === languageId ? language.name : undefined)
-    ?? languageName ?? "단어 목록";
+    ?? languageName ?? "?? ??";
 
   return (
     <ScreenShell
@@ -104,28 +101,28 @@ export default function LanguageWordsScreen() {
       ) : undefined}
       headerLeft={
         <Link href="/" dismissTo asChild>
-          <IconButton icon="menuHorizontal" accessibilityLabel="언어 목록 메뉴" />
+          <IconButton icon="menuHorizontal" accessibilityLabel="?? ?? ??" />
         </Link>
       }
       headerRight={
         <View style={styles.headerActions}>
-          <IconButton icon="search" accessibilityLabel="검색 열기"
+          <IconButton icon="search" accessibilityLabel="?? ??"
             onPress={() => {
               setSortMenuOpen(false);
               setSearchOpen(true);
             }} />
           <Link push href={{ pathname: "/add-word", params: { languageId } } as Href} asChild>
-            <IconButton icon="plus" accessibilityLabel="단어 추가" />
+            <IconButton icon="plus" accessibilityLabel="?? ??" />
           </Link>
         </View>
       }
       toolbar={
         <View style={styles.toolbar}>
-          <Pressable accessibilityRole="switch" accessibilityLabel="뜻 표시"
+          <Pressable accessibilityRole="switch" accessibilityLabel="? ??"
             accessibilityState={{ checked: showMeanings }}
             onPress={() => setShowMeanings((previous) => !previous)}
             style={({ pressed }) => [styles.meaningToggle, pressed && styles.menuButtonPressed]}>
-            <Text style={styles.meaningToggleText}>{showMeanings ? "뜻 숨기기" : "뜻 보기"}</Text>
+            <Text style={styles.meaningToggleText}>{showMeanings ? "? ???" : "? ??"}</Text>
           </Pressable>
           <WordSortDropdown value={sort.order} onChange={selectSort}
             open={sortMenuOpen} onOpenChange={setSortMenuOpen} />
@@ -145,7 +142,7 @@ export default function LanguageWordsScreen() {
         <Text style={styles.stateText}>No items found in this language.</Text>
       ) : null}
       {!isLoading && !errorMessage && words.length > 0 && visibleWords.length === 0 ? (
-        <Text style={styles.stateText}>검색 결과가 없습니다.</Text>
+        <Text style={styles.stateText}>?? ??? ????.</Text>
       ) : null}
 
       <FlatList
@@ -184,7 +181,7 @@ export default function LanguageWordsScreen() {
       />
       {!isLoading && !errorMessage && words.length > 0 ? <Pressable accessibilityRole="button"
         onPress={() => { setSortMenuOpen(false); Keyboard.dismiss(); setTestDialogOpen(true); }} style={styles.testButton}>
-        <Text style={styles.testLabel}>카드 테스트</Text>
+        <Text style={styles.testLabel}>?? ???</Text>
       </Pressable> : null}
       {testDialogOpen ? <CardTestDialog available={words.length} onClose={() => setTestDialogOpen(false)}
         onStart={(count, selection) => {
@@ -218,21 +215,21 @@ function SearchHeader({ value, onChange, onCancel }: {
           width: progress.interpolate({ inputRange: [0, 1], outputRange: [44, Math.max(44, width)] }),
         }]}>
           <TextInput ref={input} value={value} onChangeText={onChange}
-            placeholder="단어·뜻 검색" accessibilityLabel="단어와 뜻 검색"
+            placeholder="???? ??" accessibilityLabel="??? ? ??"
             placeholderTextColor={Palette.gray50} autoCapitalize="none" autoCorrect={false}
             returnKeyType="search" style={styles.searchInput} />
           {value.length > 0 ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="검색어 지우기"
+            <Pressable accessibilityRole="button" accessibilityLabel="??? ???"
               onPress={() => onChange("")} style={styles.clearButton}>
-              <Text style={styles.clearText}>×</Text>
+              <Text style={styles.clearText}>?</Text>
             </Pressable>
           ) : null}
           <Image source={WordnoteIcons.search} style={styles.searchIcon} contentFit="contain" />
         </Animated.View>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="검색 취소" onPress={onCancel}
+      <Pressable accessibilityRole="button" accessibilityLabel="?? ??" onPress={onCancel}
         style={({ pressed }) => [styles.actionButton, pressed && styles.menuButtonPressed]}>
-        <Text style={styles.cancelText}>취소</Text>
+        <Text style={styles.cancelText}>??</Text>
       </Pressable>
     </View>
   );

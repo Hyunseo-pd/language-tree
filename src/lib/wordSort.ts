@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from "react";
+import { createWordView } from "./wordIndex";
+import { useMemo, useSyncExternalStore } from "react";
 
 import type { WordItem } from "./languageStore";
 
@@ -32,9 +33,9 @@ export function selectWordSort(languageId: string, order: WordSortOrder, words: 
   listeners.forEach((listener) => listener());
 }
 
-export function sortWords(words: WordItem[], { order, randomIds }: WordSort): WordItem[] {
+function comparator({ order, randomIds }: WordSort) {
   const ranks = new Map(randomIds.map((id, index) => [id, index]));
-  return [...words].sort((a, b) => {
+  return (a: WordItem, b: WordItem) => {
     if (order === "random") {
       // New words follow the existing shuffled sequence without reshuffling it.
       const difference = (ranks.get(a.id) ?? Infinity) - (ranks.get(b.id) ?? Infinity);
@@ -49,5 +50,14 @@ export function sortWords(words: WordItem[], { order, randomIds }: WordSort): Wo
     }
     return a.word.localeCompare(b.word, undefined, { sensitivity: "base" })
       || a.id.localeCompare(b.id);
-  });
+  };
+}
+
+export function sortWords(words: WordItem[], sort: WordSort) {
+  return words.slice().sort(comparator(sort));
+}
+
+export function useVisibleWords(words: WordItem[], sort: WordSort, query = "") {
+  const select = useMemo(() => createWordView(comparator(sort)), [sort]);
+  return select(words, query);
 }

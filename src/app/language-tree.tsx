@@ -1,3 +1,4 @@
+import { createWordView } from "@/lib/wordIndex";
 import { Palette } from "@/constants/palette";
 import type { TreeWord } from "@/components/wordTreeModel";
 import TreeCanvas from "@/components/TreeCanvas";
@@ -39,26 +40,26 @@ function TreePage({ retry }: { retry: () => void }) {
 
   return (
     <ScreenShell
-      title="언어의 나무"
+      title="??? ??"
       scrollable={false}
       headerLeft={
-        <IconButton icon="back" accessibilityLabel="뒤로가기" onPress={() => {
+        <IconButton icon="back" accessibilityLabel="????" onPress={() => {
           if (router.canGoBack()) router.back();
           else router.replace("/");
         }} />
       }
     >
       {failed ? <Pressable style={styles.center} onPress={retry}>
-        <Text>언어를 불러오지 못했어요. 다시 시도</Text>
+        <Text>??? ???? ????. ?? ??</Text>
       </Pressable> : !languages ? <ActivityIndicator /> : !language ?
-        <Text>먼저 언어 폴더를 만들어 주세요.</Text> : <>
+        <Text>?? ?? ??? ??? ???.</Text> : <>
           <View style={styles.row}>
-            <Pressable accessibilityRole="button" accessibilityLabel="이전 언어" disabled={!index} onPress={() => change(-1)} style={styles.arrow}>
-              <Text style={[styles.symbol, !index && styles.dim]}>‹</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="?? ??" disabled={!index} onPress={() => change(-1)} style={styles.arrow}>
+              <Text style={[styles.symbol, !index && styles.dim]}>?</Text>
             </Pressable>
-            <Text numberOfLines={1} style={styles.title}>{language.name}  ·  {index + 1} / {languages.length}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="다음 언어" disabled={index === languages.length - 1} onPress={() => change(1)} style={styles.arrow}>
-              <Text style={[styles.symbol, index === languages.length - 1 && styles.dim]}>›</Text>
+            <Text numberOfLines={1} style={styles.title}>{language.name}  ?  {index + 1} / {languages.length}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="?? ??" disabled={index === languages.length - 1} onPress={() => change(1)} style={styles.arrow}>
+              <Text style={[styles.symbol, index === languages.length - 1 && styles.dim]}>?</Text>
             </Pressable>
           </View>
           <FolderTree key={language.id + ":" + reload} retry={() => setReload(n => n + 1)} id={language.id} change={change} />
@@ -72,16 +73,22 @@ function FolderTree({ id, change, retry }: { retry: () => void; id: string; chan
   const [failed, setFailed] = useState(false);
   useFocusEffect(useCallback(() => {
     setFailed(false);
+    const time = (item: WordItem) => item.createdAt ?? item.savedAt ?? null;
+    const view = createWordView(
+      (a, b) => (time(a) ?? -Infinity) - (time(b) ?? -Infinity) || a.id.localeCompare(b.id),
+      ({ before, after }) => !before || !after || before.word !== after.word || time(before) !== time(after),
+    );
+    let previous: WordItem[] | undefined;
     return subscribeToWords(id, items => {
-      const time = (item: WordItem) => item.createdAt ?? item.savedAt ?? null;
-      setWords([...items]
-        .sort((a, b) => (time(a) ?? -Infinity) - (time(b) ?? -Infinity) || a.id.localeCompare(b.id))
-        .map(item => ({ text: item.word, time: time(item) })));
+      const sorted = view(items);
+      if (previous === sorted) return;
+      previous = sorted;
+      setWords(sorted.map(item => ({ text: item.word, time: time(item) })));
     }, () => setFailed(true));
   }, [id]));
 
   if (failed) return <Pressable style={styles.center} onPress={retry}>
-    <Text>단어를 불러오지 못했어요. 다시 시도</Text>
+    <Text>??? ???? ????. ?? ??</Text>
   </Pressable>;
   if (!words) return <ActivityIndicator style={styles.viewport} />;
   return <TreeCanvas words={words} onSwipe={async step => change(step)}

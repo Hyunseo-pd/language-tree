@@ -3,7 +3,7 @@ import { Fonts, FontSizes, Palette as palette, Palette } from "@/constants/theme
 import { WordnoteIcons } from "@/constants/wordnote";
 import { Image } from "expo-image";
 import { Link, router, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -19,7 +19,7 @@ import { deleteWord, getCachedWords, subscribeToWords, type WordItem } from "@/l
 import { FlipCard } from "@/components/FlipCard";
 import { getWordDetails } from "@/lib/wordFields";
 import { rememberCardWord } from "@/lib/wordListReturn";
-import { sortWords, useWordSort } from "@/lib/wordSort";
+import { useVisibleWords, useWordSort } from "@/lib/wordSort";
 
 export default function WordCardScreen() {
   const { wordId, languageId } = useLocalSearchParams<{
@@ -78,7 +78,7 @@ export default function WordCardScreen() {
   }, [languageId]);
 
   const sort = useWordSort(languageId);
-  const words = useMemo(() => sortWords(firebaseWords, sort), [firebaseWords, sort]);
+  const words = useVisibleWords(firebaseWords, sort);
 
   const selectedIndex = Math.max(
     0,
@@ -118,7 +118,7 @@ export default function WordCardScreen() {
 
   async function removeCurrentWord() {
     if (!languageId || !currentWord || isDeleting || transitioning.get()) {
-      throw new Error("지금은 삭제할 수 없습니다.");
+      throw new Error("??? ??? ? ????.");
     }
     const deletingId = currentWord.id;
     const target = words.length > 1 ? nextWord : undefined;
@@ -184,9 +184,9 @@ export default function WordCardScreen() {
       onNext={() => { if (!transitioning.get()) showNext(); }}
       actions={<>
             <DeleteButton placement="below" onDelete={removeCurrentWord} disabled={!canInteract || !languageId}
-              accessibilityLabel="단어 삭제 메뉴" />
+              accessibilityLabel="?? ?? ??" />
             <Link href={{ pathname: "/[wordId]/edit", params: { wordId: currentWord?.id ?? wordId, languageId } } as Href} asChild>
-              <Pressable accessibilityRole="button" accessibilityLabel="단어 편집" disabled={!canInteract} style={styles.iconButton}>
+              <Pressable accessibilityRole="button" accessibilityLabel="?? ??" disabled={!canInteract} style={styles.iconButton}>
                 <Image source={WordnoteIcons.edit} style={styles.icon} contentFit="contain" />
               </Pressable>
             </Link>
@@ -198,12 +198,12 @@ export default function WordCardScreen() {
             <Animated.View style={[styles.card, styles.previewCard, previousStyle]} pointerEvents="none"
               accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <Text style={styles.word}>{previousWord.word}</Text>
-              <Text style={styles.hint}>{"터치해서 뒤집기"}</Text>
+              <Text style={styles.hint}>{"???? ???"}</Text>
             </Animated.View>
             <Animated.View style={[styles.card, styles.previewCard, nextStyle]} pointerEvents="none"
               accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <Text style={styles.word}>{nextWord.word}</Text>
-              <Text style={styles.hint}>{"터치해서 뒤집기"}</Text>
+              <Text style={styles.hint}>{"???? ???"}</Text>
             </Animated.View>
           </>
         ) : null}

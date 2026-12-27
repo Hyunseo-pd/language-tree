@@ -1,3 +1,4 @@
+import { patchWords, type WordChange } from "./wordIndex";
 import { deleteDoc, arrayUnion, writeBatch, addDoc, collection, doc, getCountFromServer, getDoc, getDocs, onSnapshot, query, limit, where, serverTimestamp, Timestamp, updateDoc, type DocumentData, type FirestoreError } from "firebase/firestore";
 
 import { db } from "@/lib/firebase";
@@ -170,6 +171,10 @@ export async function deleteWord(languageId: string, wordId: string): Promise<vo
   languagesFetchedAt = 0;
 }
 
+function compareCached(a: WordItem, b: WordItem) {
+  return a.word.localeCompare(b.word) || a.id.localeCompare(b.id);
+}
+
 export function subscribeToWords(
   languageId: string,
   onSuccess: SnapshotSuccess<WordItem>,
@@ -183,23 +188,41 @@ export function subscribeToWords(
     shared = { listeners: new Set<WordSubscriber>(), unsubscribe: () => {} };
     wordSubscriptions.set(languageId, shared);
     const subscription = shared;
+    const byId = new Map<string, WordItem>();
+    let current: WordItem[] | undefined;
     subscription.unsubscribe = onSnapshot(
-    collection(db, languageId),
-    (snapshot) => {
-      const words = snapshot.docs
-        .filter((document) => isWordData(document.data()))
-        .map((doc) => toWordItem(doc.id, doc.data()))
-        .sort((a, b) => a.word.localeCompare(b.word));
-
-      wordCache.set(languageId, words);
-      cachedLanguages = cachedLanguages?.map((language) => language.id === languageId ? { ...language, wordCount: words.length } : language);
-      subscription.listeners.forEach((subscriber) => subscriber.onSuccess(words));
-    },
-    (error) => {
-      subscription.listeners.forEach((subscriber) => subscriber.onError(error));
-      wordSubscriptions.delete(languageId);
-    },
-  );
+      collection(db, languageId),
+      (snapshot) => {
+        // A new listener's first snapshot replaces any stale cache, including offline deletions.
+        const changes: WordChange[] = [];
+        for (const { type, doc } of snapshot.docChanges()) {
+          const before = byId.get(doc.id);
+          const data = type === "removed" ? undefined : doc.data();
+          const after = data && isWordData(data) ? toWordItem(doc.id, data) : undefined;
+          if (!before && !after) continue;
+          if (after) byId.set(doc.id, after);
+          else byId.delete(doc.id);
+          if (current) changes.push({ before, after });
+        }
+        if (current && !changes.length) return;
+        const oldCount = wordCache.get(languageId)?.length;
+        // Bulk imports are cheaper to sort once than to splice thousands of rows.
+        const words: WordItem[] = !current || changes.length > 64
+          ? Array.from(byId.values()).sort(compareCached)
+          : patchWords(current, changes, compareCached);
+        current = words;
+        wordCache.set(languageId, words);
+        if (oldCount !== words.length) {
+          cachedLanguages = cachedLanguages?.map(language =>
+            language.id === languageId ? { ...language, wordCount: words.length } : language);
+        }
+        subscription.listeners.forEach(subscriber => subscriber.onSuccess(words));
+      },
+      (error) => {
+        wordSubscriptions.delete(languageId);
+        subscription.listeners.forEach(subscriber => subscriber.onError(error));
+      },
+    );
   }
   shared.listeners.add(listener);
   const subscription = shared;
