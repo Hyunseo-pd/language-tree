@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Fonts, FontSizes, FontWeights, Palette } from "@/constants/theme";
 import { getLanguageName } from "@/lib/languageStore";
+import { useEffect, useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 type Action = "generate" | "translate";
 
@@ -77,7 +77,7 @@ export function CardExample({ languageId, word, hidden, disabled, exampleOnly }:
 }
 
 const styles = StyleSheet.create({
-  area: { position: "absolute", top: "64%", bottom: "2%", left: 18, right: 18 },
+  area: { position: "absolute", top: "64%", bottom: "12%", left: 18, right: 18 },
   button: { alignSelf: "center", flexShrink: 0, paddingHorizontal: 12, minHeight: 44, justifyContent: "center" },
   label: { fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: FontWeights.bold, color: Palette.main,
     paddingHorizontal: 8, paddingBottom: 4, borderBottomColor: Palette.main, borderBottomWidth: 1 },
