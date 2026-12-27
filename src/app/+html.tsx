@@ -12,7 +12,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="application-name" content="언어의 나무" />
         <meta name="apple-mobile-web-app-title" content="언어의 나무" />
         <link rel="icon" type="image/png" sizes="72x72" href="/tree.png?v=3" />
-        <link rel="apple-touch-icon" href="/tree.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/app.webmanifest" />
         <ScrollViewStyleReset />
         {/* Swipeable can apply inline touch-action:none to rows. Keep vertical panning on both lists. */}
