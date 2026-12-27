@@ -1,4 +1,4 @@
-import { Fonts, FontSizes, Palette, FontWeights } from "@/constants/theme";
+import { Fonts, FontSizes, FontWeights, Palette } from "@/constants/theme";
 import type { TestSelection } from "@/lib/cardTest";
 import { useRef, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -22,7 +22,7 @@ export function CardTestDialog({ available, onClose, onStart }: {
             <Text style={[styles.optionLabel, count === value && styles.white]}>{value}개</Text>
           </Pressable>)}</View>
           <Text style={styles.label}>선택 방식</Text>
-          <View style={styles.options}>{([['random', '무작위로 선택'], ['newest', '최근 추가한 단어부터'], ['oldest', '오래전에 추가한 단어부터'], ['underHalf', '진행도 50% 미만']] as const).map(([value, label]) =>
+          <View style={styles.options}>{([['random', '무작위로 선택'], ['underHalf', '진행도 50% 미만 무작위'], ['newest', '최근 추가한 단어부터'], ['oldest', '오래전에 추가한 단어부터'], ] as const).map(([value, label]) =>
             <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: selection === value }}
               onPress={() => setSelection(value)} style={styles.option}>
               <View style={styles.radio}>{selection === value ? <View style={styles.dot} /> : null}</View>
