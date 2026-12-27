@@ -16,7 +16,7 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 
 import { CardScreenLayout } from "@/components/CardScreenLayout";
 
 import { deleteWord, getCachedWords, subscribeToWords, type WordItem } from "@/lib/languageStore";
-import { FlipCard } from "@/components/FlipCard";
+import { FlipCard, CardPreview } from "@/components/FlipCard";
 import { getWordDetails } from "@/lib/wordFields";
 import { rememberCardWord } from "@/lib/wordListReturn";
 import { useVisibleWords, useWordSort } from "@/lib/wordSort";
@@ -118,7 +118,7 @@ export default function WordCardScreen() {
 
   async function removeCurrentWord() {
     if (!languageId || !currentWord || isDeleting || transitioning.get()) {
-      throw new Error("??? ??? ? ????.");
+      throw new Error("지금은 삭제할 수 없습니다.");
     }
     const deletingId = currentWord.id;
     const target = words.length > 1 ? nextWord : undefined;
@@ -184,9 +184,9 @@ export default function WordCardScreen() {
       onNext={() => { if (!transitioning.get()) showNext(); }}
       actions={<>
             <DeleteButton placement="below" onDelete={removeCurrentWord} disabled={!canInteract || !languageId}
-              accessibilityLabel="?? ?? ??" />
+              accessibilityLabel="단어 삭제 메뉴" />
             <Link href={{ pathname: "/[wordId]/edit", params: { wordId: currentWord?.id ?? wordId, languageId } } as Href} asChild>
-              <Pressable accessibilityRole="button" accessibilityLabel="?? ??" disabled={!canInteract} style={styles.iconButton}>
+              <Pressable accessibilityRole="button" accessibilityLabel="단어 편집" disabled={!canInteract} style={styles.iconButton}>
                 <Image source={WordnoteIcons.edit} style={styles.icon} contentFit="contain" />
               </Pressable>
             </Link>
@@ -197,13 +197,11 @@ export default function WordCardScreen() {
           <>
             <Animated.View style={[styles.card, styles.previewCard, previousStyle]} pointerEvents="none"
               accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Text style={styles.word}>{previousWord.word}</Text>
-              <Text style={styles.hint}>{"???? ???"}</Text>
+              <CardPreview word={previousWord.word} />
             </Animated.View>
             <Animated.View style={[styles.card, styles.previewCard, nextStyle]} pointerEvents="none"
               accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Text style={styles.word}>{nextWord.word}</Text>
-              <Text style={styles.hint}>{"???? ???"}</Text>
+              <CardPreview word={nextWord.word} />
             </Animated.View>
           </>
         ) : null}
@@ -255,8 +253,6 @@ const styles = StyleSheet.create({
   cardViewport: { flex: 1, marginTop: 4, marginHorizontal: -12, paddingHorizontal: 12, overflow: "hidden" ,paddingVertical: 8 },
   card: { flex: 1, position: "relative", alignItems: "center", justifyContent: "center", backgroundColor: palette.background, borderRadius: 10, },
   previewCard: { position: "absolute", top: 8, bottom: 8, left: 12, right: 12 },
-  word: { color: palette.text, fontFamily: Fonts.word, fontSize: FontSizes.hero, fontWeight: "800", lineHeight: 54, paddingHorizontal: 13, textAlign: "center" },
-  hint: { marginTop: 16, fontFamily: Fonts.sans, fontSize: FontSizes.body, lineHeight: 24, color: palette.gray50, textAlign: "center" },
   centerState: { alignItems: "center", gap: 10 },
   errorText: { color: Palette.error, fontFamily: Fonts.sans, fontSize: FontSizes.small, lineHeight: 20, paddingHorizontal: 24, textAlign: "center" },
   stateText: { color: palette.gray70, fontFamily: Fonts.sans, fontSize: FontSizes.body, lineHeight: 22, textAlign: "center" },

@@ -5,6 +5,17 @@ import { Fonts, FontSizes, Palette as palette } from "@/constants/theme";
 import type { WordItem } from "@/lib/languageStore";
 import { getWordDetails } from "@/lib/wordFields";
 
+function FrontContent({ word }: { word: string }) {
+  return <>
+    <Text style={styles.word}>{word}</Text>
+    <Text style={styles.hint}>터치해서 뒤집기</Text>
+  </>;
+}
+
+export function CardPreview({ word }: { word: string }) {
+  return <View style={styles.cardFace}><FrontContent word={word} /></View>;
+}
+
 export function FlipCard({ word, showMeaning, hideExample = false }: { word: WordItem; showMeaning: boolean; hideExample?: boolean }) {
   const rotation = useSharedValue(0);
 
@@ -24,8 +35,7 @@ export function FlipCard({ word, showMeaning, hideExample = false }: { word: Wor
   return (
     <View style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Animated.View style={[styles.cardFace, frontStyle]} pointerEvents={showMeaning ? "none" : "auto"}>
-        <Text style={styles.word}>{word.word}</Text>
-        <Text style={styles.hint}>터치해서 뒤집기</Text>
+        <FrontContent word={word.word} />
       </Animated.View>
       <Animated.View style={[styles.cardFace, backStyle]} pointerEvents={showMeaning ? "auto" : "none"}>
         <ScrollView style={styles.detailScroll} contentContainerStyle={styles.details} nestedScrollEnabled>

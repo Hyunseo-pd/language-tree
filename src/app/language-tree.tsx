@@ -40,29 +40,29 @@ function TreePage({ retry }: { retry: () => void }) {
 
   return (
     <ScreenShell
-      title="??? ??"
+      title="언어의 나무"
       scrollable={false}
       headerLeft={
-        <IconButton icon="back" accessibilityLabel="????" onPress={() => {
+        <IconButton icon="back" accessibilityLabel="뒤로가기" onPress={() => {
           if (router.canGoBack()) router.back();
           else router.replace("/");
         }} />
       }
     >
       {failed ? <Pressable style={styles.center} onPress={retry}>
-        <Text>??? ???? ????. ?? ??</Text>
+        <Text>언어를 불러오지 못했어요. 다시 시도</Text>
       </Pressable> : !languages ? <ActivityIndicator /> : !language ?
-        <Text>?? ?? ??? ??? ???.</Text> : <>
+        <Text>먼저 언어 폴더를 만들어 주세요.</Text> : <>
+          <FolderTree key={language.id + ":" + reload} retry={() => setReload(n => n + 1)} id={language.id} change={change} />
           <View style={styles.row}>
-            <Pressable accessibilityRole="button" accessibilityLabel="?? ??" disabled={!index} onPress={() => change(-1)} style={styles.arrow}>
-              <Text style={[styles.symbol, !index && styles.dim]}>?</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="이전 언어" disabled={!index} onPress={() => change(-1)} style={styles.arrow}>
+              <Text style={[styles.symbol, !index && styles.dim]}>‹</Text>
             </Pressable>
-            <Text numberOfLines={1} style={styles.title}>{language.name}  ?  {index + 1} / {languages.length}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="?? ??" disabled={index === languages.length - 1} onPress={() => change(1)} style={styles.arrow}>
-              <Text style={[styles.symbol, index === languages.length - 1 && styles.dim]}>?</Text>
+            <Text numberOfLines={1} style={styles.title}>{language.name}  ·  {index + 1} / {languages.length}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="다음 언어" disabled={index === languages.length - 1} onPress={() => change(1)} style={styles.arrow}>
+              <Text style={[styles.symbol, index === languages.length - 1 && styles.dim]}>›</Text>
             </Pressable>
           </View>
-          <FolderTree key={language.id + ":" + reload} retry={() => setReload(n => n + 1)} id={language.id} change={change} />
         </>}
     </ScreenShell>
   );
@@ -88,7 +88,7 @@ function FolderTree({ id, change, retry }: { retry: () => void; id: string; chan
   }, [id]));
 
   if (failed) return <Pressable style={styles.center} onPress={retry}>
-    <Text>??? ???? ????. ?? ??</Text>
+    <Text>단어를 불러오지 못했어요. 다시 시도</Text>
   </Pressable>;
   if (!words) return <ActivityIndicator style={styles.viewport} />;
   return <TreeCanvas words={words} onSwipe={async step => change(step)}
@@ -97,9 +97,9 @@ function FolderTree({ id, change, retry }: { retry: () => void; id: string; chan
 
 const styles = StyleSheet.create({
   viewport: { flex: 1 },
-  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  row: { paddingVertical: 6, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  title: { flexShrink: 1, fontSize: 16, fontWeight: "600", color: Palette.main },
+  title: { flex: 1, textAlign: "center", fontSize: 18, fontWeight: "600", color: Palette.main },
   arrow: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
   symbol: { fontSize: 30, color: Palette.main },
   dim: { opacity: 0.2 },

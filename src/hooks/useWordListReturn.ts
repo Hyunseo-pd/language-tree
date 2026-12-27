@@ -7,6 +7,8 @@ import { clearCardReturn, getCardReturn } from "@/lib/wordListReturn";
 export function useWordListReturn(languageId: string, words: WordItem[], list: RefObject<FlatList<WordItem> | null>, listHeight: number) {
   const [highlight, setHighlight] = useState<{ id: string; sequence: number } | null>(null);
   const retry = useRef<(() => void) | null>(null);
+  const cancel = useRef<(() => void) | null>(null);
+  const cancelReturn = useCallback(() => cancel.current?.(), []);
   const failed = useRef(false);
 
   useFocusEffect(useCallback(() => {
@@ -17,24 +19,34 @@ export function useWordListReturn(languageId: string, words: WordItem[], list: R
     let timer: ReturnType<typeof setTimeout> | undefined;
     let attempts = 0;
     const scroll = () => {
-      if (!list.current || attempts++ >= 12) return;
+      if (!list.current || attempts++ >= 4) {
+        cancelReturn();
+        return;
+      }
       failed.current = false;
       list.current.scrollToIndex({ index, viewPosition: 0, animated: false });
       if (!failed.current) {
-        clearCardReturn(languageId, target.sequence);
+        cancelReturn();
         setHighlight(target);
       }
     };
     retry.current = () => { timer = setTimeout(scroll, 100); };
     const frame = requestAnimationFrame(scroll);
-    return () => {
+    const stop = () => {
       cancelAnimationFrame(frame);
-      if (timer) clearTimeout(timer);
+      if (timer !== undefined) clearTimeout(timer);
       retry.current = null;
+      cancel.current = null;
     };
-  }, [languageId, words, list, listHeight]));
+    cancel.current = () => {
+      stop();
+      clearCardReturn(languageId, target.sequence);
+    };
+    return stop;
+  }, [languageId, words, list, listHeight, cancelReturn]));
 
   const onScrollToIndexFailed = useCallback(({ index, averageItemLength }: { index: number; averageItemLength: number }) => {
+    if (!retry.current) return;
     failed.current = true;
     list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false });
     retry.current?.();
@@ -44,5 +56,5 @@ export function useWordListReturn(languageId: string, words: WordItem[], list: R
     setHighlight((previous) => previous?.sequence === sequence ? null : previous);
   }, []);
 
-  return { highlight, onScrollToIndexFailed, onHighlightComplete };
+  return { highlight, cancelReturn, onScrollToIndexFailed, onHighlightComplete };
 }

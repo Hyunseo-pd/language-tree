@@ -62,7 +62,7 @@ export default function LanguageWordsScreen() {
       setSearchOpen(false);
     }
   }, [languageId]));
-  const { highlight, onScrollToIndexFailed, onHighlightComplete } = useWordListReturn(languageId, visibleWords, list, listHeight);
+  const { highlight, cancelReturn, onScrollToIndexFailed, onHighlightComplete } = useWordListReturn(languageId, visibleWords, list, listHeight);
 
   useFocusEffect(useCallback(() => {
     let isActive = true;
@@ -70,7 +70,7 @@ export default function LanguageWordsScreen() {
     getLanguageName(languageId)
       .then((name) => {
         if (isActive) {
-          setLanguage({ id: languageId, name: name ?? "?? ??" });
+          setLanguage({ id: languageId, name: name ?? "단어 목록" });
         }
       })
       .catch((error: unknown) => {
@@ -85,7 +85,7 @@ export default function LanguageWordsScreen() {
   }, [languageId]));
 
   const title = (language?.id === languageId ? language.name : undefined)
-    ?? languageName ?? "?? ??";
+    ?? languageName ?? "단어 목록";
 
   return (
     <ScreenShell
@@ -101,28 +101,28 @@ export default function LanguageWordsScreen() {
       ) : undefined}
       headerLeft={
         <Link href="/" dismissTo asChild>
-          <IconButton icon="menuHorizontal" accessibilityLabel="?? ?? ??" />
+          <IconButton icon="menuHorizontal" accessibilityLabel="언어 목록 메뉴" />
         </Link>
       }
       headerRight={
         <View style={styles.headerActions}>
-          <IconButton icon="search" accessibilityLabel="?? ??"
+          <IconButton icon="search" accessibilityLabel="검색 열기"
             onPress={() => {
               setSortMenuOpen(false);
               setSearchOpen(true);
             }} />
           <Link push href={{ pathname: "/add-word", params: { languageId } } as Href} asChild>
-            <IconButton icon="plus" accessibilityLabel="?? ??" />
+            <IconButton icon="plus" accessibilityLabel="단어 추가" />
           </Link>
         </View>
       }
       toolbar={
         <View style={styles.toolbar}>
-          <Pressable accessibilityRole="switch" accessibilityLabel="? ??"
+          <Pressable accessibilityRole="switch" accessibilityLabel="뜻 표시"
             accessibilityState={{ checked: showMeanings }}
             onPress={() => setShowMeanings((previous) => !previous)}
             style={({ pressed }) => [styles.meaningToggle, pressed && styles.menuButtonPressed]}>
-            <Text style={styles.meaningToggleText}>{showMeanings ? "? ???" : "? ??"}</Text>
+            <Text style={styles.meaningToggleText}>{showMeanings ? "뜻 숨기기" : "뜻 보기"}</Text>
           </Pressable>
           <WordSortDropdown value={sort.order} onChange={selectSort}
             open={sortMenuOpen} onOpenChange={setSortMenuOpen} />
@@ -142,14 +142,16 @@ export default function LanguageWordsScreen() {
         <Text style={styles.stateText}>No items found in this language.</Text>
       ) : null}
       {!isLoading && !errorMessage && words.length > 0 && visibleWords.length === 0 ? (
-        <Text style={styles.stateText}>?? ??? ????.</Text>
+        <Text style={styles.stateText}>검색 결과가 없습니다.</Text>
       ) : null}
 
       <FlatList
         nativeID="word-list"
         ref={list}
         onLayout={(event) => setListHeight(event.nativeEvent.layout.height)}
-        ListFooterComponent={<View style={{ height: listHeight }} />}
+        contentContainerStyle={styles.listContent}
+        onScrollBeginDrag={cancelReturn}
+        onTouchStart={cancelReturn}
         onScrollToIndexFailed={onScrollToIndexFailed}
         data={visibleWords}
         extraData={{ showMeanings, highlight }}
@@ -181,7 +183,7 @@ export default function LanguageWordsScreen() {
       />
       {!isLoading && !errorMessage && words.length > 0 ? <Pressable accessibilityRole="button"
         onPress={() => { setSortMenuOpen(false); Keyboard.dismiss(); setTestDialogOpen(true); }} style={styles.testButton}>
-        <Text style={styles.testLabel}>?? ???</Text>
+        <Text style={styles.testLabel}>카드 테스트</Text>
       </Pressable> : null}
       {testDialogOpen ? <CardTestDialog available={words.length} onClose={() => setTestDialogOpen(false)}
         onStart={(count, selection) => {
@@ -215,27 +217,29 @@ function SearchHeader({ value, onChange, onCancel }: {
           width: progress.interpolate({ inputRange: [0, 1], outputRange: [44, Math.max(44, width)] }),
         }]}>
           <TextInput ref={input} value={value} onChangeText={onChange}
-            placeholder="???? ??" accessibilityLabel="??? ? ??"
+            placeholder="단어·뜻 검색" accessibilityLabel="단어와 뜻 검색"
             placeholderTextColor={Palette.gray50} autoCapitalize="none" autoCorrect={false}
             returnKeyType="search" style={styles.searchInput} />
           {value.length > 0 ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="??? ???"
+            <Pressable accessibilityRole="button" accessibilityLabel="검색어 지우기"
               onPress={() => onChange("")} style={styles.clearButton}>
-              <Text style={styles.clearText}>?</Text>
+              <Text style={styles.clearText}>×</Text>
             </Pressable>
           ) : null}
           <Image source={WordnoteIcons.search} style={styles.searchIcon} contentFit="contain" />
         </Animated.View>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="?? ??" onPress={onCancel}
+      <Pressable accessibilityRole="button" accessibilityLabel="검색 취소" onPress={onCancel}
         style={({ pressed }) => [styles.actionButton, pressed && styles.menuButtonPressed]}>
-        <Text style={styles.cancelText}>??</Text>
+        <Text style={styles.cancelText}>취소</Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  // Clear the floating test button without adding another screen after the last row.
+  listContent: { paddingBottom: 96 },
   testButton: { position: "absolute", left: 10, right: 10, bottom: 26, minHeight: 56, borderRadius: 32,
     justifyContent: "center", alignItems: "center", backgroundColor: Palette.main, boxShadow: "2px 2px 4px rgba(0,0,0,0.2)" },
   testLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.title, fontWeight: "700" },
