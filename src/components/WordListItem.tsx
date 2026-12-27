@@ -6,6 +6,7 @@ import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeabl
 type Props = {
   label: string;
   meaning?: string;
+  result?: "known" | "unknown";
   showMeaning?: boolean;
   highlightSequence?: number;
   onHighlightComplete?: (sequence: number) => void;
@@ -13,7 +14,7 @@ type Props = {
   onEdit: () => void;
 };
 
-export function WordListItem({ label, meaning, showMeaning = true, highlightSequence = 0, onHighlightComplete, onPress, onEdit }: Props) {
+export function WordListItem({ label, meaning, result, showMeaning = true, highlightSequence = 0, onHighlightComplete, onPress, onEdit }: Props) {
   const [highlight] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (!highlightSequence) return;
@@ -42,20 +43,23 @@ export function WordListItem({ label, meaning, showMeaning = true, highlightSequ
     >
       <Pressable accessibilityRole="button" onPress={onPress}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-        accessibilityHint="누르면 카드를 봅니다. 왼쪽으로 밀면 편집 버튼이 나타납니다."
+        accessibilityHint={result ? "누르면 뜻을 표시하거나 숨깁니다." : "누르면 카드를 봅니다. 왼쪽으로 밀면 편집 버튼이 나타납니다."}
         accessibilityActions={[{ name: "edit", label: "단어 편집" }]}
         onAccessibilityAction={(event) => {
           if (event.nativeEvent.actionName === "edit") onEdit();
         }}>
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pressed, { opacity: highlight }]} />
+        {result ? <Text style={[styles.result, result === "unknown" && styles.unknown]}>{result === "unknown" ? "모름" : "앎"}</Text> : null}
         <Text style={styles.word}>{label}</Text>
-        {showMeaning && meaning ? <Text style={styles.meaning} numberOfLines={2}>{meaning}</Text> : null}
+        {showMeaning && meaning ? <Text style={styles.meaning} numberOfLines={result ? undefined : 2}>{meaning}</Text> : null}
       </Pressable>
     </ReanimatedSwipeable>
   );
 }
 
 const styles = StyleSheet.create({
+  result: { minWidth: 30, color: Palette.success, fontSize: 14, fontWeight: "600" },
+  unknown: { color: Palette.error },
   foreground: { backgroundColor: Palette.background },
   row: { backgroundColor: Palette.background, minHeight: 48, paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.two, flexDirection: "row", alignItems: "center", gap: Spacing.three,

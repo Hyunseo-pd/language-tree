@@ -1,3 +1,4 @@
+import { subscribeToTestCounts } from "@/lib/cardTest";
 import { createWordView } from "@/lib/wordIndex";
 import { Palette } from "@/constants/palette";
 import type { TreeWord } from "@/components/wordTreeModel";
@@ -71,6 +72,8 @@ function TreePage({ retry }: { retry: () => void }) {
 }
 
 function FolderTree({ id, change, retry }: { retry: () => void; id: string; change: (step: number) => void }) {
+  const [counts, setCounts] = useState<[string, number][]>([]);
+  const [countError, setCountError] = useState(false);
   const [words, setWords] = useState<TreeWord[]>();
   const [failed, setFailed] = useState(false);
   useFocusEffect(useCallback(() => {
@@ -81,20 +84,29 @@ function FolderTree({ id, change, retry }: { retry: () => void; id: string; chan
       ({ before, after }) => !before || !after || before.word !== after.word || time(before) !== time(after),
     );
     let previous: WordItem[] | undefined;
-    return subscribeToWords(id, items => {
+    const stopCounts = subscribeToTestCounts(id, next => {
+      setCountError(false);
+      setCounts(Array.from(next));
+    }, () => setCountError(true));
+    const stopWords = subscribeToWords(id, items => {
       const sorted = view(items);
       if (previous === sorted) return;
       previous = sorted;
-      setWords(sorted.map(item => ({ text: item.word, time: time(item) })));
+      setWords(sorted.map(item => ({ id: item.id, text: item.word, time: time(item) })));
     }, () => setFailed(true));
+    return () => { stopWords(); stopCounts(); };
   }, [id]));
 
   if (failed) return <Pressable style={styles.center} onPress={retry}>
     <Text>단어를 불러오지 못했어요. 다시 시도</Text>
   </Pressable>;
   if (!words) return <ActivityIndicator style={styles.viewport} />;
-  return <TreeCanvas words={words} onSwipe={async step => change(step)}
-    dom={{ useExpoDOMWebView: false, style: styles.viewport }} />;
+  return <>
+    {countError ? <Text>테스트 횟수를 불러오지 못했어요.</Text> : null}
+    <TreeCanvas words={words} counts={counts}
+    onWord={async wordId => router.push({ pathname: "/[wordId]", params: { wordId, languageId: id, fromTree: "1" } })} onSwipe={async step => change(step)}
+    dom={{ useExpoDOMWebView: false, style: styles.viewport }} />
+  </>;
 }
 
 const styles = StyleSheet.create({

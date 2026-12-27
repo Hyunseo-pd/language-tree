@@ -22,13 +22,13 @@ export function CardTestDialog({ available, onClose, onStart }: {
             <Text style={[styles.optionLabel, count === value && styles.white]}>{value}개</Text>
           </Pressable>)}</View>
           <Text style={styles.label}>선택 방식</Text>
-          <View style={styles.options}>{([['random', '무작위로 선택'], ['newest', '최근 추가한 단어부터'], ['oldest', '오래전에 추가한 단어부터']] as const).map(([value, label]) =>
+          <View style={styles.options}>{([['random', '무작위로 선택'], ['newest', '최근 추가한 단어부터'], ['oldest', '오래전에 추가한 단어부터'], ['underHalf', '진행도 50% 미만']] as const).map(([value, label]) =>
             <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: selection === value }}
               onPress={() => setSelection(value)} style={styles.option}>
               <View style={styles.radio}>{selection === value ? <View style={styles.dot} /> : null}</View>
               <Text style={styles.optionLabel}>{label}</Text>
             </Pressable>)}</View>
-          {available < count ? <Text style={styles.note}>등록된 {available}개의 단어로 진행합니다.</Text> : null}
+          {selection === "underHalf" ? <Text style={styles.note}>테스트 0~49회인 단어에서 최대 {count}개를 무작위로 선택합니다.</Text> : available < count ? <Text style={styles.note}>등록된 {available}개의 단어로 진행합니다.</Text> : null}
           <Pressable accessibilityRole="button" disabled={!available} style={styles.start} onPress={() => {
             if (starting.current || !available) return;
             starting.current = true;

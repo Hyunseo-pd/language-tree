@@ -22,7 +22,8 @@ import { rememberCardWord } from "@/lib/wordListReturn";
 import { useVisibleWords, useWordSort } from "@/lib/wordSort";
 
 export default function WordCardScreen() {
-  const { wordId, languageId } = useLocalSearchParams<{
+  const { wordId, languageId, fromTree } = useLocalSearchParams<{
+    fromTree?: string;
     wordId?: string;
     languageId?: string;
   }>();
@@ -87,8 +88,8 @@ export default function WordCardScreen() {
   const index = selectedIndex;
   const currentWord = words[index];
   useFocusEffect(useCallback(() => {
-    if (languageId && currentWord && !isLoading && !errorMessage) rememberCardWord(languageId, currentWord.id);
-  }, [languageId, currentWord, isLoading, errorMessage]));
+    if (!fromTree && languageId && currentWord && !isLoading && !errorMessage) rememberCardWord(languageId, currentWord.id);
+  }, [fromTree, languageId, currentWord, isLoading, errorMessage]));
   const previousWord = words.length ? words[(index - 1 + words.length) % words.length] : undefined;
   const nextWord = words.length ? words[(index + 1) % words.length] : undefined;
   const previousStyle = useAnimatedStyle(() => ({
@@ -178,7 +179,7 @@ export default function WordCardScreen() {
 
   return (
     <CardScreenLayout index={index} total={words.length}
-      onExit={() => router.dismissTo(languageId ? `/languages/${encodeURIComponent(languageId)}` as Href : "/")}
+      onExit={() => fromTree ? router.dismissTo("/language-tree") : router.dismissTo(languageId ? `/languages/${encodeURIComponent(languageId)}` as Href : "/")}
       disabled={!canInteract} saving={isDeleting}
       onPrevious={() => { if (!transitioning.get()) showPrevious(); }}
       onNext={() => { if (!transitioning.get()) showNext(); }}

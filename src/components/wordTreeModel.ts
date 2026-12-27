@@ -2,7 +2,7 @@ export const TREE = {
   width: 492, viewport: 962, trunk: 106,
   perTier: 7, tierGap: 84, dayGap: 108, maxReach: 218,
 };
-export type TreeWord = { text: string; time: number | null };
+export type TreeWord = { id: string; text: string; time: number | null };
 type Tier = { start: number; count: number; y: number; seed: number };
 type Point = { x: number; y: number; z: number };
 export type Limb = { from: Point; to: Point; width: number };
