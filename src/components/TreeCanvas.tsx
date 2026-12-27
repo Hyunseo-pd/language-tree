@@ -1,12 +1,19 @@
 "use dom";
 
 import { progressStyle, reviewPercent } from "@/lib/testProgress";
-import { Palette, Fonts, FontAssets } from "@/constants/theme";
+import { Palette, Fonts, FontAssets, FontSizes, FontWeights } from "@/constants/theme";
 import { useFonts } from "expo-font";
 import type { DOMProps } from "expo/dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createTreeRenderer } from "./treeRenderer";
 import { treeDates, firstVisible, growTier, planTree, TREE, type Limb, type TreeWord } from "./wordTreeModel";
+
+const floatingStyle = {
+  borderRadius: 24, background: Palette.background + "F5",
+  boxShadow: "0 2px 10px rgba(17,72,23,0.12)",
+  fontFamily: Fonts.sans, fontSize: FontSizes.floating, fontWeight: FontWeights.regular,
+  fontVariantNumeric: "tabular-nums", color: Palette.gray60,
+} as const;
 
 type Props = { counts: [string, number][] | null; onWord: (id: string) => Promise<void>; words: TreeWord[]; onSwipe: (step: number) => Promise<void>; dom?: DOMProps };
 
@@ -21,18 +28,13 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
   const [index, setIndex] = useState(0);
   const selected = Math.min(index, dates.length - 1);
   const seek = useRef<((i: number) => void) | null>(null);
-  const [showDate, setShowDate] = useState(true);
-  const hideTimer = useRef(0);
-  const holding = useRef(false);
+  const [showDate, setShowDate] = useState(false);
   const highlight = useRef(false);
-  function revealDate() {
-    setShowDate(true);
-    window.clearTimeout(hideTimer.current);
-    if (!holding.current) hideTimer.current = window.setTimeout(() => {
-      highlight.current = false;
-      setShowDate(false);
-      redraw.current?.();
-    }, 1400);
+  function toggleDate(visible: boolean) {
+    if (highlight.current === visible) return;
+    highlight.current = visible;
+    setShowDate(visible);
+    redraw.current?.();
   }
   const active = useRef<number | null>(null);
   useEffect(() => { redraw.current?.(); }, [loaded]);
@@ -77,7 +79,7 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
     }
     const pool: HTMLButtonElement[] = [];
     let width = 0, height = 0, unit = 1, line = 18, frame = 0, bottom = 0;
-    let font = 13;
+    let font: number = FontSizes.floating;
     function draw() {
       frame = 0;
       if (!width || !height || !area) return;
@@ -172,7 +174,7 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
         element.height = Math.round(height * ratio);
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       }
-      font = Math.max(11, Math.min(24, 22 / unit));
+      font = Math.max(FontSizes.treeMin, Math.min(FontSizes.title, FontSizes.wordLabel / unit));
       line = Math.ceil(font * 1.2);
       const extent = treeHeight + 3 * line * unit;
       bottom = -Math.max(24, (height * unit - extent) / 2);
@@ -182,8 +184,6 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
     });
     let targetTop = 0;
     seek.current = i => {
-      highlight.current = true;
-      revealDate();
       active.current = i;
       setIndex(i);
       const distance = (dates[i].y - bottom) / unit - height / 2;
@@ -192,16 +192,13 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
       schedule();
     };
     const syncScroll = () => {
-      revealDate();
       if (Math.abs(area.scrollTop - targetTop) > 1) active.current = null;
       schedule();
     };
     redraw.current = schedule;
     observer.observe(area);
-    revealDate();
     area.addEventListener("scroll", syncScroll);
     return () => {
-      window.clearTimeout(hideTimer.current);
       seek.current = null;
       redraw.current = null;
       observer.disconnect();
@@ -219,7 +216,7 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
   }
 
   return (
-    <div style={{ position: "absolute", inset: 0, background: Palette.background, fontFamily: "system-ui", color: Palette.main }}>
+    <div style={{ position: "absolute", inset: 0, background: Palette.background, fontFamily: Fonts.sans, color: Palette.main }}>
       <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       <div ref={scroller} aria-label="단어 나무" tabIndex={0}
         style={{ position: "absolute", inset: 0, overflowY: "auto", scrollbarWidth: "none", touchAction: "pan-y", overscrollBehavior: "contain" }}
@@ -259,13 +256,14 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
           touchAction: "none", userSelect: "none", cursor: "grab" }}
         onPointerDown={event => {
           if (!event.isPrimary || event.button !== 0) return;
-          holding.current = true;
           event.currentTarget.setPointerCapture(event.pointerId);
           pickDate(event);
         }}
-        onLostPointerCapture={() => { holding.current = false; revealDate(); }}
+        onLostPointerCapture={() => toggleDate(false)}
         onPointerMove={event => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) pickDate(event);
+          if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+          toggleDate(true);
+          pickDate(event);
         }}
         onKeyDown={event => {
           const next = { ArrowUp: selected + 1, ArrowDown: selected - 1, Home: 0, End: dates.length - 1 }[event.key];
@@ -273,24 +271,23 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
           event.preventDefault();
           seek.current?.(Math.max(0, Math.min(dates.length - 1, next)));
         }}>
-        <div style={{ position: "absolute", inset: "0 21px", background: Palette.main }} />
+        <div style={{ position: "absolute", inset: "0 21px", borderRadius: 1, background: Palette.treeWord }} />
         <div style={{ position: "absolute", left: "50%", top: (dates.length === 1 ? 50 : 100 * (1 - selected / (dates.length - 1))) + "%",
-          transform: "translate(-50%, -50%)", width: 22, height: 22, boxSizing: "border-box",
-          borderRadius: "50%", border: "3px solid " + Palette.main, background: "white" }}>
+          transform: "translate(-50%, -50%)", width: 18, height: 18,
+          borderRadius: "50%", background: Palette.treeWord }}>
           <span style={{ position: "absolute", right: 24, top: "50%", transform: "translateY(-50%)",
-            opacity: showDate ? 1 : 0, transition: "opacity 150ms", whiteSpace: "nowrap", padding: "8px 14px", borderRadius: 24, fontSize: 15,
-            fontVariantNumeric: "tabular-nums", background: "white", color: Palette.text,
-            pointerEvents: "none", boxShadow: "0 3px 5px #0003" }}>{dates[selected].label}</span>
+            ...floatingStyle, display: showDate ? "block" : "none", whiteSpace: "nowrap",
+            padding: "7px 12px",
+            pointerEvents: "none" }}>{dates[selected].label}</span>
         </div>
       </div>}
       {!failed && <div style={{
         position: "absolute", right: 10, bottom: 10, zIndex: 2, pointerEvents: "none",
         display: "flex", alignItems: "center", gap: 10, padding: "9px 14px",
-        borderRadius: 24, background: Palette.background + "F5",
-        boxShadow: "0 2px 10px rgba(17,72,23,0.12)", fontSize: 13, fontVariantNumeric: "tabular-nums",
+        ...floatingStyle,
       }}>
-        <span style={{ color: Palette.gray60 }}>{words.length.toLocaleString("ko-KR")}개</span>
-        <strong>복습 {counts === null ? "—" : percent.toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "%"}</strong>
+        <span>{words.length.toLocaleString("ko-KR")}개</span>
+        <strong style={{ color: Palette.main, fontWeight: FontWeights.bold }}>복습 {counts === null ? "—" : percent.toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "%"}</strong>
       </div>}
     </div>
   );
