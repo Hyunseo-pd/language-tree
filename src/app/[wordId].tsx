@@ -185,7 +185,7 @@ export default function WordCardScreen() {
               </Pressable>
             </Link>
       </>}>
-        <GestureDetector gesture={swipeGesture}>
+        <GestureDetector touchAction="pan-y" gesture={swipeGesture}>
         <View style={styles.cardViewport} onLayout={(event) => { cardWidth.set(event.nativeEvent.layout.width - 24); }}>
         {canInteract && previousWord && nextWord ? (
           <>

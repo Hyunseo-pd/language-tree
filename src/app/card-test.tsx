@@ -172,7 +172,7 @@ export default function CardTestScreen() {
       : !current ? <Text style={styles.hint}>{selection === "underHalf" ? "진행도 50% 미만인 단어가 없어요." : "테스트할 단어가 없어요."}</Text>
       : <>
         <View style={styles.viewport} onLayout={e => { width.set(e.nativeEvent.layout.width); }}>
-          <GestureDetector gesture={swipe}>
+          <GestureDetector touchAction="pan-y" gesture={swipe}>
             <Animated.View style={[styles.card, {
               transform: [{ translateX: drag }, { rotate: drag.interpolate({
                 inputRange: [-160, 160], outputRange: ["-7deg", "7deg"], extrapolate: "clamp",
