@@ -1,6 +1,6 @@
 import { subscribeToTestCounts } from "@/lib/cardTest";
 import { createWordView } from "@/lib/wordIndex";
-import { Palette } from "@/constants/palette";
+import { FontSizes, Palette, FontWeights } from "@/constants/theme";
 import type { TreeWord } from "@/components/wordTreeModel";
 import TreeCanvas from "@/components/TreeCanvas";
 import { ScreenShell } from "@/components/ScreenShell";
@@ -115,8 +115,8 @@ const styles = StyleSheet.create({
   viewport: { flex: 1 },
   row: { paddingVertical: 6, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  title: { flex: 1, textAlign: "center", fontSize: 18, fontWeight: "600", color: Palette.main },
+  title: { flex: 1, textAlign: "center", fontSize: FontSizes.detail, fontWeight: FontWeights.semibold, color: Palette.main },
   arrow: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
-  symbol: { fontSize: 30, color: Palette.main },
+  symbol: { fontSize: FontSizes.meaning, color: Palette.main },
   dim: { opacity: 0.2 },
 });

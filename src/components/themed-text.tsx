@@ -1,4 +1,4 @@
-import { Fonts, ThemeColor, Palette, FontSizes } from "@/constants/theme";
+import { Fonts, ThemeColor, Palette, FontSizes, FontWeights } from "@/constants/theme";
 import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
@@ -34,27 +34,27 @@ const styles = StyleSheet.create({
   small: {
     fontFamily: Fonts.sans, fontSize: FontSizes.small,
     lineHeight: 20,
-    fontWeight: 500,
+    fontWeight: FontWeights.medium,
   },
   smallBold: {
     fontFamily: Fonts.sans, fontSize: FontSizes.small,
     lineHeight: 20,
-    fontWeight: 700,
+    fontWeight: FontWeights.bold,
   },
   default: {
     fontFamily: Fonts.sans, fontSize: FontSizes.body,
     lineHeight: 24,
-    fontWeight: 500,
+    fontWeight: FontWeights.medium,
   },
   title: {
     fontFamily: Fonts.sans, fontSize: FontSizes.hero,
-    fontWeight: 600,
+    fontWeight: FontWeights.semibold,
     lineHeight: 52,
   },
   subtitle: {
     fontFamily: Fonts.sans, fontSize: FontSizes.display,
     lineHeight: 44,
-    fontWeight: 600,
+    fontWeight: FontWeights.semibold,
   },
   link: {
     lineHeight: 30,
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   },
   code: {
     fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
+    fontWeight: Platform.select({ android: FontWeights.bold }) ?? FontWeights.medium,
     fontSize: FontSizes.caption,
   },
 });

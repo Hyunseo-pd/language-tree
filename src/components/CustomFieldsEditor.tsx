@@ -1,4 +1,4 @@
-import { Palette, Fonts, FontSizes } from "@/constants/theme";
+import { Palette, Fonts, FontSizes, FontWeights } from "@/constants/theme";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -109,7 +109,7 @@ export function CustomFieldsEditor({ languageId, fields, onChange, disabled }: P
 
 const styles = StyleSheet.create({
   section: { gap: 12 },
-  title: { fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: "600", color: Palette.gray70 },
+  title: { fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: FontWeights.semibold, color: Palette.gray70 },
   hint: { fontFamily: Fonts.sans, fontSize: FontSizes.small, lineHeight: 20, color: Palette.gray60 },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   addRow: { flexDirection: "row", alignItems: "center", gap: 8 },

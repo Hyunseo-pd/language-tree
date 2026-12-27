@@ -1,4 +1,4 @@
-import { Fonts, FontSizes, Palette } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, FontWeights } from "@/constants/theme";
 import { useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -61,14 +61,14 @@ export function FolderNameDialog({ initialName, title, onClose, onSave, mode = "
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "center", padding: 26, backgroundColor: "rgba(0,0,0,0.4)" },
   dialog: { alignSelf: "center", width: "100%", maxWidth: 420, padding: 24, borderRadius: 10, backgroundColor: Palette.background, gap: 20 },
-  title: { fontFamily: Fonts.sans, fontSize: FontSizes.wordLabel, fontWeight: "600", color: Palette.text },
+  title: { fontFamily: Fonts.sans, fontSize: FontSizes.wordLabel, fontWeight: FontWeights.semibold, color: Palette.text },
   message: { fontFamily: Fonts.sans, fontSize: FontSizes.body, color: Palette.text, lineHeight: 24 },
   delete: { backgroundColor: Palette.destructive },
   input: { minHeight: 56, borderWidth: 1, backgroundColor: Palette.white, borderColor: Palette.gray20, borderRadius: 10, padding: 16, fontFamily: Fonts.sans, fontSize: FontSizes.body, color: Palette.text },
   actions: { flexDirection: "row", gap: 12 },
   button: { flex: 1, minHeight: 48, borderRadius: 8, backgroundColor: Palette.gray10, justifyContent: "center", alignItems: "center" },
   save: { backgroundColor: Palette.main },
-  saveLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: "400" },
+  saveLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: FontWeights.regular },
   disabled: { opacity: 0.4 },
   error: { color: Palette.error, fontFamily: Fonts.sans, fontSize: FontSizes.small },
 });

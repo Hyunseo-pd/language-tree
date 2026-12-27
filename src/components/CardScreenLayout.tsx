@@ -2,7 +2,7 @@ import type { PropsWithChildren, ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { IconButton } from "@/components/ui/IconButton";
-import { Fonts, FontSizes, Palette } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, FontWeights } from "@/constants/theme";
 
 type Props = PropsWithChildren<{
   index: number;
@@ -42,6 +42,6 @@ const styles = StyleSheet.create({
   header: { height: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   actions: { flexDirection: "row", alignItems: "center", gap: 8 },
   counterButton: { position: "absolute", left: 88, right: 88, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  counter: { textAlign: "center", fontFamily: Fonts.sans, fontSize: FontSizes.bodyLarge, fontWeight: "400", lineHeight: 24, color: Palette.text },
+  counter: { textAlign: "center", fontFamily: Fonts.sans, fontSize: FontSizes.bodyLarge, fontWeight: FontWeights.regular, lineHeight: 24, color: Palette.text },
   footer: { height: 48, marginTop: 4, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 });

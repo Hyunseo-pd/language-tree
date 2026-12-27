@@ -1,4 +1,4 @@
-import { Fonts, FontSizes, Palette, Spacing } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, Spacing, FontWeights } from "@/constants/theme";
 import { PropsWithChildren, type ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: Palette.text,
     fontFamily: Fonts.sans, fontSize: FontSizes.title,
-    fontWeight: "800",
+    fontWeight: FontWeights.extraBold,
   },
   subtitle: {
     textAlign: "center",

@@ -1,4 +1,4 @@
-import { Fonts, FontSizes, Palette, Spacing } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, Spacing, FontWeights } from "@/constants/theme";
 import { useEffect, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
@@ -58,15 +58,15 @@ export function WordListItem({ label, meaning, result, showMeaning = true, highl
 }
 
 const styles = StyleSheet.create({
-  result: { minWidth: 30, color: Palette.success, fontSize: 14, fontWeight: "600" },
+  result: { minWidth: 30, color: Palette.success, fontSize: FontSizes.small, fontWeight: FontWeights.semibold },
   unknown: { color: Palette.error },
   foreground: { backgroundColor: Palette.background },
   row: { backgroundColor: Palette.background, minHeight: 48, paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.two, flexDirection: "row", alignItems: "center", gap: Spacing.three,
     borderBottomWidth: 1, borderColor: Palette.gray10 },
   pressed: { backgroundColor: Palette.gray10 },
-  word: { flex: 1, color: Palette.text, fontFamily: Fonts.sans, fontSize: FontSizes.title, fontWeight: "400" },
+  word: { flex: 1, color: Palette.text, fontFamily: Fonts.sans, fontSize: FontSizes.title, fontWeight: FontWeights.regular },
   meaning: { flex: 1, textAlign: "right", color: Palette.gray60, fontFamily: Fonts.sans, fontSize: FontSizes.body, lineHeight: 22 },
   editButton: { width: 60, alignItems: "center", justifyContent: "center", backgroundColor: Palette.gray60 },
-  editLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.small, fontWeight: "600" },
+  editLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.small, fontWeight: FontWeights.semibold },
 });

@@ -10,8 +10,12 @@ export const FontAssets = {
 } as const;
 
 export const FontSizes = {
-  caption: 12, small: 14, body: 16, detail: 18, bodyLarge: 20,
+  treeMin: 11, caption: 12, floating: 13, small: 14, body: 16, detail: 18, bodyLarge: 20,
   wordLabel: 22, title: 24, meaning: 30, display: 32, hero: 48,
+} as const;
+
+export const FontWeights = {
+  regular: '400', medium: '500', semibold: '600', bold: '700', extraBold: '800',
 } as const;
 
 export const Colors = {

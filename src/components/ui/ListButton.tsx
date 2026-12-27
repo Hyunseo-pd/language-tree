@@ -1,4 +1,4 @@
-import { Fonts, FontSizes, Palette } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, FontWeights } from "@/constants/theme";
 import { Pressable, PressableProps, StyleSheet, Text } from "react-native";
 
 type ListButtonProps = PressableProps & {
@@ -36,6 +36,6 @@ const styles = StyleSheet.create({
   label: {
     color: Palette.text,
     fontFamily: Fonts.sans, fontSize: FontSizes.title,
-    fontWeight: "400",
+    fontWeight: FontWeights.regular,
   },
 });

@@ -1,4 +1,4 @@
-import { Fonts, FontSizes, Palette } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, FontWeights } from "@/constants/theme";
 import { router, type Href } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -191,8 +191,8 @@ const styles = StyleSheet.create({
   headerButton: { width: 48, minHeight: 48, alignItems: "center", justifyContent: "center" },
   back: { fontFamily: Fonts.sans, fontSize: FontSizes.display, color: Palette.text },
   headerButtonSpace: { width: 48, minHeight: 48 },
-  headerLabel: { fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: "600", color: Palette.text },
-  title: { flex: 1, textAlign: "center", fontFamily: Fonts.sans, fontSize: FontSizes.title, fontWeight: "700", color: Palette.text },
+  headerLabel: { fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: FontWeights.semibold, color: Palette.text },
+  title: { flex: 1, textAlign: "center", fontFamily: Fonts.sans, fontSize: FontSizes.title, fontWeight: FontWeights.bold, color: Palette.text },
   content: { paddingHorizontal: 16, paddingTop: 8, gap: 20, paddingBottom: 40 },
   loading: { marginTop: 48 },
   description: { color: Palette.gray60, fontFamily: Fonts.sans, fontSize: FontSizes.small, lineHeight: 22 },
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   optionSelected: { backgroundColor: Palette.text, borderColor: Palette.text },
   optionLabel: { color: Palette.gray70, fontFamily: Fonts.sans, fontSize: FontSizes.body },
   optionLabelSelected: { color: Palette.white },
-  label: { fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: "600", color: Palette.gray70 },
+  label: { fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: FontWeights.semibold, color: Palette.gray70 },
   input: { borderWidth: 1, borderColor: Palette.gray20, backgroundColor: Palette.white, borderRadius: 6, padding: 16, minHeight: 56, fontFamily: Fonts.sans, fontSize: FontSizes.body, color: Palette.text },
   multiline: { minHeight: 112, textAlignVertical: "top" },
   hint: { fontFamily: Fonts.sans, fontSize: FontSizes.small, lineHeight: 20, color: Palette.gray60 },
@@ -210,6 +210,6 @@ const styles = StyleSheet.create({
   error: { color: Palette.error, fontFamily: Fonts.sans, fontSize: FontSizes.small, lineHeight: 22 },
   save: { minHeight: 54, borderRadius: 6, backgroundColor: Palette.main, alignItems: "center", justifyContent: "center" },
   disabled: { opacity: 0.4 },
-  saveLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: "600" },
+  saveLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: FontWeights.semibold },
   secondary: { minHeight: 48, alignItems: "center", justifyContent: "center", backgroundColor: Palette.gray10, borderRadius: 6 },
 });

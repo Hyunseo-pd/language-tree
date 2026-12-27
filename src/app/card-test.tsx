@@ -2,7 +2,7 @@ import { ScreenShell } from "@/components/ScreenShell";
 import { WordListItem } from "@/components/WordListItem";
 import { WordSortDropdown } from "@/components/WordSortDropdown";
 import { IconButton } from "@/components/ui/IconButton";
-import { Fonts, FontSizes, Palette } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, FontWeights } from "@/constants/theme";
 import { completeCardTest, getTestCounts, selectTestWords } from "@/lib/cardTest";
 import { getCachedWords, subscribeToWords, type WordItem } from "@/lib/languageStore";
 import { sortWords, type WordSortOrder } from "@/lib/wordSort";
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   summary: { flexDirection: "row", justifyContent: "center", gap: 28, paddingVertical: 12 },
   choices: { flexDirection: "row", paddingBottom: 20 },
   choice: { flex: 1, minHeight: 54, justifyContent: "center", alignItems: "center" },
-  known: { color: Palette.main, fontWeight: "700", fontSize: FontSizes.body },
-  unknown: { color: Palette.error, fontWeight: "700", fontSize: FontSizes.body },
+  known: { color: Palette.main, fontWeight: FontWeights.bold, fontSize: FontSizes.body },
+  unknown: { color: Palette.error, fontWeight: FontWeights.bold, fontSize: FontSizes.body },
   error: { color: Palette.error, fontSize: FontSizes.small, padding: 12 },
 });

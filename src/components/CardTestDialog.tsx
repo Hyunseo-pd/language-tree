@@ -1,4 +1,4 @@
-import { Fonts, FontSizes, Palette } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, FontWeights } from "@/constants/theme";
 import type { TestSelection } from "@/lib/cardTest";
 import { useRef, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "center", padding: 26, backgroundColor: "rgba(0,0,0,0.4)" },
   dialog: { alignSelf: "center", width: "100%", maxWidth: 420, maxHeight: "90%", borderRadius: 10, backgroundColor: Palette.background },
   content: { padding: 24, gap: 12 },
-  title: { textAlign: "center", paddingBottom: 12, borderBottomWidth: 1, borderColor: Palette.gray60, fontFamily: Fonts.sans, fontSize: FontSizes.wordLabel, fontWeight: "600", color: Palette.gray70 },
+  title: { textAlign: "center", paddingBottom: 12, borderBottomWidth: 1, borderColor: Palette.gray60, fontFamily: Fonts.sans, fontSize: FontSizes.wordLabel, fontWeight: FontWeights.semibold, color: Palette.gray70 },
   label: { fontFamily: Fonts.sans, fontSize: FontSizes.detail, color: Palette.text, flexShrink: 1 },
   optionLabel: { fontFamily: Fonts.sans, fontSize: FontSizes.body, color: Palette.text, flexShrink: 1 },
   options: { gap: 0 },
@@ -57,5 +57,5 @@ const styles = StyleSheet.create({
   dot: { width: 14, height: 14, borderRadius: 7, backgroundColor: Palette.main2 },
   note: { fontFamily: Fonts.sans, color: Palette.gray60, fontSize: FontSizes.small },
   start: { minHeight: 56, alignItems: "center", justifyContent: "center", borderRadius: 32, backgroundColor: Palette.main },
-  startLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.title, fontWeight: "700" },
+  startLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.title, fontWeight: FontWeights.bold },
 });

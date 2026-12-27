@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { useRef, useState, type ComponentRef } from "react";
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
-import { Fonts, FontSizes, Palette } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, FontWeights } from "@/constants/theme";
 import { WordnoteIcons } from "@/constants/wordnote";
 
 type DeleteButtonProps = {
@@ -82,6 +82,6 @@ const styles = StyleSheet.create({
   menu: { position: "absolute", padding:8, backgroundColor: Palette.white, borderWidth: 1, borderColor: Palette.gray50, borderRadius: 9999 },
   confirm: { minHeight: 36, alignItems: "center", justifyContent: "center", borderRadius: 9999 },
   pressed: { backgroundColor: Palette.gray10 },
-  label: { fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: "600", color: Palette.destructive },
+  label: { fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: FontWeights.semibold, color: Palette.destructive },
   error: { fontFamily: Fonts.sans, fontSize: FontSizes.small, color: Palette.error, padding: 8 },
 });

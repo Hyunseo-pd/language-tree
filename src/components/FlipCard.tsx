@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { Fonts, FontSizes, Palette as palette } from "@/constants/theme";
+import { Fonts, FontSizes, Palette as palette, FontWeights } from "@/constants/theme";
 import type { WordItem } from "@/lib/languageStore";
 import { getWordDetails } from "@/lib/wordFields";
 
@@ -56,13 +56,13 @@ export function FlipCard({ word, showMeaning, hideExample = false }: { word: Wor
 
 const styles = StyleSheet.create({
   cardFace: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: palette.background, backfaceVisibility: "hidden" , borderColor: palette.gray50, borderWidth: 1,  boxShadow: "2px 2px 4px rgba(0, 0, 0, 0.1)"},
-  word: { color: palette.text, fontFamily: Fonts.word, fontSize: FontSizes.hero, fontWeight: "800", lineHeight: 54, paddingHorizontal: 13, textAlign: "center" },
+  word: { color: palette.text, fontFamily: Fonts.word, fontSize: FontSizes.hero, fontWeight: FontWeights.extraBold, lineHeight: 54, paddingHorizontal: 13, textAlign: "center" },
   hint: { marginTop: 16, fontFamily: Fonts.sans, fontSize: FontSizes.body, lineHeight: 24, color: palette.gray50, textAlign: "center" },
   detailScroll: { flex: 1, width: "100%", borderRadius: 10 },
   details: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 20 },
-  backWord: { fontFamily: Fonts.word, fontSize: FontSizes.wordLabel, fontWeight: "600", color: palette.gray50, textAlign: "center" },
-  meaning: { fontFamily: Fonts.sans, fontSize: FontSizes.meaning, fontWeight: "700", color: palette.text, textAlign: "center", lineHeight: 42 },
+  backWord: { fontFamily: Fonts.word, fontSize: FontSizes.wordLabel, fontWeight: FontWeights.semibold, color: palette.gray50, textAlign: "center" },
+  meaning: { fontFamily: Fonts.sans, fontSize: FontSizes.meaning, fontWeight: FontWeights.bold, color: palette.text, textAlign: "center", lineHeight: 42 },
   detail: { gap: 6, borderTopWidth: 1, borderTopColor: palette.gray50, paddingTop: 16 },
-  detailLabel: { color: palette.gray50, fontFamily: Fonts.sans, fontSize: FontSizes.small, fontWeight: "600" },
+  detailLabel: { color: palette.gray50, fontFamily: Fonts.sans, fontSize: FontSizes.small, fontWeight: FontWeights.semibold },
   detailValue: { color: palette.gray70, fontFamily: Fonts.sans, fontSize: FontSizes.detail, lineHeight: 28 },
 });

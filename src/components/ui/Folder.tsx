@@ -1,6 +1,6 @@
 import { FolderNameDialog } from "@/components/FolderNameDialog";
 import { DropdownMenu, type DropdownOption } from "@/components/ui/DropdownMenu";
-import { Fonts, FontSizes, Palette } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, FontWeights } from "@/constants/theme";
 import { useState } from "react";
 import { Pressable, type PressableProps, StyleSheet, Text, View } from "react-native";
 
@@ -47,6 +47,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderColor: Palette.gray20, paddingRight: 0 },
   button: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 52, paddingHorizontal: 8 },
   pressed: { opacity: 0.72 },
-  label: { flexShrink: 1, color: Palette.text, fontSize: 24, fontWeight: "400" },
-  wordCount: { color: Palette.gray60, fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: "400" },
+  label: { flexShrink: 1, color: Palette.text, fontSize: FontSizes.title, fontWeight: FontWeights.regular },
+  wordCount: { color: Palette.gray60, fontFamily: Fonts.sans, fontSize: FontSizes.body, fontWeight: FontWeights.regular },
 });

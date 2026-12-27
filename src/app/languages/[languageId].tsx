@@ -1,7 +1,7 @@
 import { WordSortDropdown } from "@/components/WordSortDropdown";
 import { CardTestDialog } from "@/components/CardTestDialog";
 import { IconButton } from "@/components/ui/IconButton";
-import { Fonts, FontSizes, Palette } from "@/constants/theme";
+import { Fonts, FontSizes, Palette, FontWeights } from "@/constants/theme";
 import { WordnoteIcons } from "@/constants/wordnote";
 import { Image } from "expo-image";
 import { Link, router, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   listContent: { paddingBottom: 96 },
   testButton: { position: "absolute", left: 10, right: 10, bottom: 26, minHeight: 56, borderRadius: 32,
     justifyContent: "center", alignItems: "center", backgroundColor: Palette.main, boxShadow: "2px 2px 4px rgba(0,0,0,0.2)" },
-  testLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.title, fontWeight: "700" },
+  testLabel: { color: Palette.white, fontFamily: Fonts.sans, fontSize: FontSizes.title, fontWeight: FontWeights.bold },
   toolbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, },
   meaningToggle: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8, borderRadius: 12 },
   meaningToggleText: { fontFamily: Fonts.sans, fontSize: FontSizes.body, color: Palette.gray60 },
