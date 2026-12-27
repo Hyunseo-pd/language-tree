@@ -1,3 +1,4 @@
+import { CardExample } from "@/components/CardExample";
 import { ScreenShell } from "@/components/ScreenShell";
 import { WordListItem } from "@/components/WordListItem";
 import { WordSortDropdown } from "@/components/WordSortDropdown";
@@ -180,6 +181,7 @@ export default function CardTestScreen() {
             }]}>
               <Text adjustsFontSizeToFit numberOfLines={4} style={styles.word}>{current.word}</Text>
               <Text style={styles.hint}>좌우로 스와이프</Text>
+              <CardExample key={current.id} languageId={languageId} word={current.word} exampleOnly />
             </Animated.View>
           </GestureDetector>
         </View>
