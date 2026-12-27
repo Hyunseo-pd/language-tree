@@ -53,7 +53,9 @@ function TreePage({ retry }: { retry: () => void }) {
         <Text>언어를 불러오지 못했어요. 다시 시도</Text>
       </Pressable> : !languages ? <ActivityIndicator /> : !language ?
         <Text>먼저 언어 폴더를 만들어 주세요.</Text> : <>
-          <FolderTree key={language.id + ":" + reload} retry={() => setReload(n => n + 1)} id={language.id} change={change} />
+          <View style={styles.treeArea}>
+            <FolderTree key={language.id + ":" + reload} retry={() => setReload(n => n + 1)} id={language.id} change={change} />
+          </View>
           <View style={styles.row}>
             <Pressable accessibilityRole="button" accessibilityLabel="이전 언어" disabled={!index} onPress={() => change(-1)} style={styles.arrow}>
               <Text style={[styles.symbol, !index && styles.dim]}>‹</Text>
@@ -96,6 +98,8 @@ function FolderTree({ id, change, retry }: { retry: () => void; id: string; chan
 }
 
 const styles = StyleSheet.create({
+  // The web canvas is absolutely positioned and needs its own layout space.
+  treeArea: { flex: 1, minHeight: 0, position: "relative", overflow: "hidden" },
   viewport: { flex: 1 },
   row: { paddingVertical: 6, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
