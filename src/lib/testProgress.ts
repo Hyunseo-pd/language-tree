@@ -11,3 +11,10 @@ export function progressStyle(count: number) {
     weight: Math.round(300 + 600 * (growing ? t : 1 - t)),
   };
 }
+
+// The goal is 100 reviews per current word. Ignore records for deleted words.
+export function reviewPercent(words: readonly { id: string }[], counts: ReadonlyMap<string, number>) {
+  if (!words.length) return 0;
+  const total = words.reduce((sum, word) => sum + (counts.get(word.id) ?? 0), 0);
+  return (total / (words.length * 100)) * 100;
+}

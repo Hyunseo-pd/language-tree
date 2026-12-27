@@ -1,22 +1,24 @@
 "use dom";
 
-import { progressStyle } from "@/lib/testProgress";
+import { progressStyle, reviewPercent } from "@/lib/testProgress";
 import { Palette } from "@/constants/palette";
 import type { DOMProps } from "expo/dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createTreeRenderer } from "./treeRenderer";
 import { firstVisible, growTier, planTree, TREE, type Limb, type TreeWord } from "./wordTreeModel";
 
-type Props = { counts: [string, number][]; onWord: (id: string) => Promise<void>; words: TreeWord[]; onSwipe: (step: number) => Promise<void>; dom?: DOMProps };
+type Props = { counts: [string, number][] | null; onWord: (id: string) => Promise<void>; words: TreeWord[]; onSwipe: (step: number) => Promise<void>; dom?: DOMProps };
 
 export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
-  const progress = useRef(new Map<string, number>());
+  const byId = useMemo(() => new Map(counts), [counts]);
+  const percent = useMemo(() => reviewPercent(words, byId), [words, byId]);
+  const progress = useRef(byId);
   const redraw = useRef<(() => void) | null>(null);
   const dragged = useRef(false);
   useEffect(() => {
-    progress.current = new Map(counts);
+    progress.current = byId;
     redraw.current?.();
-  }, [counts]);
+  }, [byId]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const spacer = useRef<HTMLDivElement>(null);
@@ -192,8 +194,15 @@ export default function TreeCanvas({ words, counts, onWord, onSwipe }: Props) {
       </div>
       {!words.length || failed ? <div style={{ position: "absolute", top: "48%", width: "100%", textAlign: "center", pointerEvents: "none" }}>
         {failed ? "나무 화면을 열 수 없습니다." : "단어를 저장하면 나무가 자라요."}
-      </div> : <div style={{ position: "absolute", right: 8, bottom: 8, display: "flex", alignItems: "center", background: Palette.background + "F0", borderRadius: 24 }}>
-        <span style={{ fontSize: 13, padding: 10 }}>{words.length}개</span>
+      </div> : null}
+      {!failed && <div style={{
+        position: "absolute", right: 10, bottom: 10, zIndex: 2, pointerEvents: "none",
+        display: "flex", alignItems: "center", gap: 10, padding: "9px 14px",
+        borderRadius: 24, background: Palette.background + "F5",
+        boxShadow: "0 2px 10px rgba(17,72,23,0.12)", fontSize: 13, fontVariantNumeric: "tabular-nums",
+      }}>
+        <span style={{ color: Palette.gray60 }}>{words.length.toLocaleString("ko-KR")}개</span>
+        <strong>복습 {counts === null ? "—" : percent.toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "%"}</strong>
       </div>}
     </div>
   );

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
-import { progressStyle } from '../src/lib/testProgress.ts';
+import { progressStyle, reviewPercent } from '../src/lib/testProgress.ts';
 
 const compiled = ts.transpileModule(fs.readFileSync(new URL('../src/lib/cardTest.ts', import.meta.url), 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -51,4 +51,15 @@ test('tree weight peaks at 70 and visual progress saturates at 100', () => {
     assert.equal(progressStyle(n).weight > progressStyle(n - 1).weight, n <= 70);
   }
   assert.deepEqual(progressStyle(120), progressStyle(100));
+});
+
+test('review progress uses all current words and keeps extra reviews', () => {
+  const words = [{ id: 'a' }, { id: 'b' }];
+  const counts = new Map([['a', 50], ['deleted', 100]]);
+  assert.equal(reviewPercent([], counts), 0);
+  assert.equal(reviewPercent(words, counts), 25);
+  counts.set('b', 1);
+  assert.equal(reviewPercent(words, counts), 25.5);
+  counts.set('b', 200);
+  assert.equal(reviewPercent(words, counts), 125);
 });

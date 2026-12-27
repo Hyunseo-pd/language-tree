@@ -72,7 +72,7 @@ function TreePage({ retry }: { retry: () => void }) {
 }
 
 function FolderTree({ id, change, retry }: { retry: () => void; id: string; change: (step: number) => void }) {
-  const [counts, setCounts] = useState<[string, number][]>([]);
+  const [counts, setCounts] = useState<[string, number][] | null>(null);
   const [countError, setCountError] = useState(false);
   const [words, setWords] = useState<TreeWord[]>();
   const [failed, setFailed] = useState(false);
@@ -103,7 +103,7 @@ function FolderTree({ id, change, retry }: { retry: () => void; id: string; chan
   if (!words) return <ActivityIndicator style={styles.viewport} />;
   return <>
     {countError ? <Text>테스트 횟수를 불러오지 못했어요.</Text> : null}
-    <TreeCanvas words={words} counts={counts}
+    <TreeCanvas words={words} counts={countError ? null : counts}
     onWord={async wordId => router.push({ pathname: "/[wordId]", params: { wordId, languageId: id, fromTree: "1" } })} onSwipe={async step => change(step)}
     dom={{ useExpoDOMWebView: false, style: styles.viewport }} />
   </>;
